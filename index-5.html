@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banking Cyber Audit Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Noto+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column. Masthead and language switch, view tabs, a segmented progress summary, domain chips and filters, then audit items grouped by domain. Each item has a status control and an expandable detail block. */
+:root{
+  --bg:#f2f5f6; --surface:#ffffff; --ink:#14202b; --muted:#566574; --line:#d6dde2;
+  --accent:#0d6b66; --accent-ink:#ffffff; --accent-soft:#dff0ee;
+  --high:#b3261e; --high-bg:#fbe8e6; --med:#85560a; --med-bg:#fdf0d3; --low:#2c6a3d; --low-bg:#e3f1e7;
+  --ok:#1f6f43; --ok-bg:#dff0e6;
+  --font-body:'Inter','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f161c; --surface:#17212a; --ink:#e6edf2; --muted:#9aa8b5; --line:#2b3844;
+    --accent:#4fc3b9; --accent-ink:#06201e; --accent-soft:#12332f;
+    --high:#ff8f86; --high-bg:#3b1b19; --med:#f2c46d; --med-bg:#3a2e13; --low:#82d59d; --low-bg:#163423;
+    --ok:#7fd69c; --ok-bg:#163423; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f161c; --surface:#17212a; --ink:#e6edf2; --muted:#9aa8b5; --line:#2b3844;
+  --accent:#4fc3b9; --accent-ink:#06201e; --accent-soft:#12332f;
+  --high:#ff8f86; --high-bg:#3b1b19; --med:#f2c46d; --med-bg:#3a2e13; --low:#82d59d; --low-bg:#163423;
+  --ok:#7fd69c; --ok-bg:#163423; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:15px; line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:24px 56px;
+}
+#app[lang="ar"]{font-family:'Noto Sans Arabic','Inter',system-ui,sans-serif;line-height:1.8}
+.wrap{max-width:980px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--font-head);margin:0;text-wrap:balance}
+#app[lang="ar"] h1,#app[lang="ar"] h2,#app[lang="ar"] h3,#app[lang="ar"] h4{font-family:'Noto Sans Arabic',var(--font-head)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.mast{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.mast-text{min-width:0;flex:1 1 420px}
+.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+#app[lang="ar"] .eyebrow{letter-spacing:0}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.12;font-weight:700}
+.sub{margin:10px 0 0;color:var(--muted);max-width:62ch}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.lang button{border:0;background:transparent;padding:8px 14px;font-weight:500}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.tabs{display:flex;gap:4px;margin-top:22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:8px;align-items:center}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.count{font-size:12px;background:var(--high-bg);color:var(--high);border-radius:99px;padding:0 8px;font-weight:600;font-variant-numeric:tabular-nums}
+.count.zero{background:var(--accent-soft);color:var(--muted)}
+
+.summary{margin-top:18px;display:grid;gap:10px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--muted);font-size:14px}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:16px}
+.stats .s-ok b{color:var(--ok)} .stats .s-gap b{color:var(--high)}
+.bar{display:flex;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%}
+.b-ok{background:var(--ok)} .b-gap{background:var(--high)}
+.hint{margin:0;font-size:13px;color:var(--muted)}
+
+.filters{margin-top:18px;display:grid;gap:12px}
+.dchips{display:flex;flex-wrap:wrap;gap:8px}
+.dchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500;text-align:start}
+.dchip small{font-family:var(--font-mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dchip[aria-pressed="true"] small{color:inherit;opacity:.85}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.frow input[type="search"],.frow select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.frow input[type="search"]{flex:1 1 220px}
+.check{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{border-color:var(--high);color:var(--high)}
+
+.group{margin-top:30px}
+.group-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.group-h h2{font-size:19px}
+.group-h span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.list{display:grid;gap:10px}
+.item{background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.item.st-ok{border-inline-start-color:var(--ok)}
+.item.st-gap{border-inline-start-color:var(--high)}
+.item.st-ok .q{color:var(--muted)}
+.item-top{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center}
+.item-id{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.code{font-family:var(--font-mono);font-size:12px;font-weight:500;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:5px}
+.dom{font-size:12px;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.risk-H{background:var(--high-bg);color:var(--high)}
+.risk-M{background:var(--med-bg);color:var(--med)}
+.risk-L{background:var(--low-bg);color:var(--low)}
+.urg{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
+.q{font-size:16.5px;line-height:1.45;font-weight:600;text-wrap:pretty}
+.item-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:7px 14px;font-size:14px;font-weight:500;color:var(--muted)}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button.ok[aria-pressed="true"]{background:var(--ok-bg);color:var(--ok)}
+.seg button.gap[aria-pressed="true"]{background:var(--high-bg);color:var(--high)}
+.link{border:0;background:transparent;color:var(--accent);font-weight:500;padding:6px 2px;font-size:14px}
+[hidden]{display:none!important}
+.detail{display:grid;gap:16px;padding-top:12px;border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+.detail h4{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+#app[lang="ar"] .detail h4{letter-spacing:0;font-size:13px}
+.detail ul{margin:0;padding-inline-start:20px;display:grid;gap:5px}
+.detail p{margin:0}
+.detail section>p+h4{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 10px;font-size:13px;text-align:start}
+.chip b{font-weight:600;margin-inline-end:4px}
+.chip[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.refcard{margin-top:10px;border:1px solid var(--accent);border-radius:6px;padding:12px 14px;background:var(--accent-soft);display:grid;gap:4px;font-size:14px}
+.refname{font-weight:600}
+.reftitle{font-family:var(--font-mono);font-size:12.5px;direction:ltr;text-align:start;unicode-bidi:plaintext}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px;display:grid;gap:14px;justify-items:center}
+
+.gap-h{margin-top:26px}
+.gap-h h2{font-size:24px}
+.gap-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.band{margin-top:26px}
+.band h3{font-size:17px;display:flex;gap:10px;align-items:baseline}
+.band h3 span{font-size:13px;color:var(--muted);font-weight:400}
+.gap-item .out ul{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:4px}
+.gap-item .meta{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.gap-item .noteout{font-size:14px;background:var(--bg);border-radius:6px;padding:8px 10px}
+.copybox{margin-top:12px}
+.foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:grid;gap:6px;max-width:75ch}
+.foot p{margin:0}
+@media (max-width:700px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .q{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tldr{margin:0;color:var(--muted);font-size:14px}
+.rate{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rate select{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.acts label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.acts input{margin-top:5px;flex:none}
+.acts input:checked+span{text-decoration:line-through;color:var(--muted)}
+.table{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+.print-only{display:none}
+@media print{
+  :root,:root:not([data-theme="light"]){--bg:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#999;--high:#8a1c16;--high-bg:#fff;--med:#6b4405;--med-bg:#fff;--low:#1d4d2b;--low-bg:#fff}
+  .lang,.tabs,.gap-actions,.copybox,.summary .bar{display:none!important}
+  .gap-item{break-inside:avoid}
+  body{padding:0}
+}
+</style>
+</head>
+<body>
+
+<div id="app" lang="en" dir="ltr">
+  <div class="wrap">
+    <div id="top"></div>
+    <main id="list"></main>
+    <footer class="foot" id="foot"></footer>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var L=function(en,ar){return {en:en,ar:ar};};
+
+/* ---------- Reference data ---------- */
+var DOMS={
+ "ac": {
+  "en": "Access Control & Identity Management",
+  "ar": "التحكم في الوصول وإدارة الهويات"
+ },
+ "ns": {
+  "en": "Network & Infrastructure Security",
+  "ar": "أمن الشبكات والبنية التحتية"
+ },
+ "av": {
+  "en": "Asset & Vulnerability Management",
+  "ar": "إدارة الأصول والثغرات"
+ },
+ "ir": {
+  "en": "Incident Response & Business Continuity",
+  "ar": "الاستجابة للحوادث واستمرارية الأعمال"
+ },
+ "dp": {
+  "en": "Data Protection & Encryption",
+  "ar": "حماية البيانات والتشفير"
+ },
+ "vs": {
+  "en": "Vendor & Supply Chain Risk",
+  "ar": "مخاطر الموردين وسلسلة التوريد"
+ },
+ "gv": {
+  "en": "Governance, Risk & Awareness",
+  "ar": "الحوكمة والمخاطر والتوعية"
+ }
+};
+var DORDER=[
+ "ac",
+ "ns",
+ "av",
+ "ir",
+ "dp",
+ "vs",
+ "gv"
+];
+var OWNERS={
+ "ciso": {
+  "en": "CISO",
+  "ar": "مدير أمن المعلومات (CISO)"
+ },
+ "itops": {
+  "en": "IT & Network Administrators",
+  "ar": "مسؤولو تقنية المعلومات والشبكات"
+ },
+ "soc": {
+  "en": "Security Analysts (SOC)",
+  "ar": "محللو الأمن (مركز العمليات الأمنية)"
+ },
+ "secmgr": {
+  "en": "Security Team Managers",
+  "ar": "مديرو فريق الأمن"
+ },
+ "vendor": {
+  "en": "Procurement & Third-Party Risk",
+  "ar": "المشتريات ومخاطر الأطراف الثالثة"
+ },
+ "hr": {
+  "en": "Human Resources",
+  "ar": "الموارد البشرية"
+ },
+ "dpo": {
+  "en": "Compliance & Data Protection Officer",
+  "ar": "الامتثال ومسؤول حماية البيانات"
+ },
+ "fac": {
+  "en": "Facilities & Physical Security",
+  "ar": "المرافق والأمن المادي"
+ }
+};
+var RISK={
+ "H": {
+  "en": "High",
+  "ar": "مرتفع"
+ },
+ "M": {
+  "en": "Medium",
+  "ar": "متوسط"
+ },
+ "L": {
+  "en": "Low",
+  "ar": "منخفض"
+ }
+};
+var URG=[
+ {
+  "en": "Immediate",
+  "ar": "فوري"
+ },
+ {
+  "en": "Within 1–2 Weeks",
+  "ar": "خلال 1–2 أسبوع"
+ },
+ {
+  "en": "1–3 Months",
+  "ar": "خلال 1–3 أشهر"
+ },
+ {
+  "en": "3–6 Months",
+  "ar": "خلال 3–6 أشهر"
+ }
+];
+var RRANK={
+ "H": 0,
+ "M": 1,
+ "L": 2
+};
+var REG={
+ "iso": {
+  "short": "ISO 27001",
+  "name": "ISO/IEC 27001:2022, Annex A",
+  "url": "https://www.iso.org/standard/27001",
+  "note": {
+   "en": "International standard for information security management systems. Annex A lists the controls an auditor checks; clauses 4–10 set the management-system requirements.",
+   "ar": "المعيار الدولي لأنظمة إدارة أمن المعلومات. يسرد الملحق A الضوابط التي يفحصها المدقق، وتحدد البنود 4–10 متطلبات نظام الإدارة."
+  },
+  "kind": {
+   "en": "Certifiable standard",
+   "ar": "معيار قابل لمنح الشهادة"
+  },
+  "find": {
+   "en": "Paid standard. The official page gives the edition; open your licensed or university copy at Annex A (or the clause shown).",
+   "ar": "معيار مدفوع. تعرض الصفحة الرسمية الإصدار؛ افتح نسختك المرخّصة أو نسخة الجامعة عند الملحق A أو البند المذكور."
+  }
+ },
+ "pci": {
+  "short": "PCI DSS",
+  "name": "PCI DSS v4.0.1 (PCI Security Standards Council)",
+  "url": "https://www.pcisecuritystandards.org/document_library/",
+  "note": {
+   "en": "Security standard for any entity that stores, processes or transmits payment card data. Written against v4.0.1; check the PCI SSC library for the version in force.",
+   "ar": "معيار أمني ينطبق على أي جهة تخزّن بيانات بطاقات الدفع أو تعالجها أو تنقلها. أُعدّت الصفحة وفق الإصدار 4.0.1، فتحقق من الإصدار الساري في مكتبة PCI SSC."
+  },
+  "kind": {
+   "en": "Industry requirement (contractually mandatory)",
+   "ar": "متطلب صناعي (إلزامي تعاقدياً)"
+  },
+  "find": {
+   "en": "Free from the PCI SSC library after accepting the licence. Search the PDF for the requirement number.",
+   "ar": "متاح مجاناً من مكتبة PCI SSC بعد قبول الترخيص. ابحث في الملف عن رقم المتطلب."
+  }
+ },
+ "csf": {
+  "short": "NIST CSF 2.0",
+  "name": "NIST Cybersecurity Framework 2.0",
+  "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+  "note": {
+   "en": "Outcome-based framework with six functions: Govern, Identify, Protect, Detect, Respond and Recover. Version 2.0 added the Govern function and supply-chain outcomes.",
+   "ar": "إطار من NIST قائم على النتائج بست وظائف: الحوكمة والتحديد والحماية والكشف والاستجابة والتعافي. أضاف الإصدار 2.0 وظيفة الحوكمة ونتائج سلسلة التوريد."
+  },
+  "kind": {
+   "en": "Voluntary framework",
+   "ar": "إطار طوعي"
+  },
+  "find": {
+   "en": "Free PDF. See Appendix A (CSF Core) and search for the ID.",
+   "ar": "ملف مجاني. راجع الملحق A وابحث عن الرمز."
+  }
+ },
+ "swift": {
+  "short": "SWIFT CSCF v2026",
+  "name": "SWIFT Customer Security Controls Framework v2026",
+  "url": "https://www2.swift.com/knowledgecentre/rest/v1/publications/cscf_dd/70.0/CSCF_v2026_202507015.pdf",
+  "note": {
+   "en": "Mandatory and advisory (suffix A) security controls for Swift users. Scope depends on the bank's Swift architecture type.",
+   "ar": "ضوابط أمنية إلزامية واستشارية (المنتهية بحرف A) لمستخدمي سويفت. يتوقف النطاق على نوع بنية سويفت لدى البنك."
+  },
+  "kind": {
+   "en": "Industry requirement (contractually mandatory)",
+   "ar": "متطلب صناعي (إلزامي تعاقدياً)"
+  },
+  "find": {
+   "en": "Official CSCF v2026 document. Search for the control number. Applies to the bank's SWIFT environment only.",
+   "ar": "وثيقة CSCF v2026 الرسمية. ابحث عن رقم الضابط. تنطبق على بيئة سويفت لدى البنك فقط."
+  }
+ },
+ "n80061": {
+  "short": "NIST SP 800-61",
+  "name": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations",
+  "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+  "note": {
+   "en": "NIST guidance on preparing for, detecting, responding to and recovering from incidents. Revision 3 aligns with CSF 2.0.",
+   "ar": "إرشادات NIST للاستعداد للحوادث واكتشافها والاستجابة لها والتعافي منها. يتوافق الإصدار 3 مع CSF 2.0."
+  },
+  "kind": {
+   "en": "Guidance (not mandatory)",
+   "ar": "إرشادات (غير إلزامية)"
+  },
+  "find": {
+   "en": "Free PDF. Go to the section number shown.",
+   "ar": "ملف مجاني. انتقل إلى رقم القسم المذكور."
+  }
+ },
+ "n80034": {
+  "short": "NIST SP 800-34",
+  "name": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+  "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+  "note": {
+   "en": "NIST guidance for IT contingency planning, business impact analysis, recovery strategies and plan testing; this is a publication-level reference, not a numbered mandatory control.",
+   "ar": "دليل NIST لتخطيط الطوارئ لأنظمة تقنية المعلومات: تحليل الأثر واستراتيجيات التعافي واختبار الخطط."
+  },
+  "kind": {
+   "en": "Guidance (not mandatory)",
+   "ar": "إرشادات (غير إلزامية)"
+  },
+  "find": {
+   "en": "Free PDF. Go to the section number shown.",
+   "ar": "ملف مجاني. انتقل إلى رقم القسم المذكور."
+  }
+ },
+ "n80040": {
+  "short": "NIST SP 800-40",
+  "name": "NIST SP 800-40 Rev. 4, Guide to Enterprise Patch Management Planning",
+  "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-40r4.pdf",
+  "note": {
+   "en": "Guide to planning and managing enterprise patching.",
+   "ar": "دليل NIST لتخطيط وإدارة تحديثات الأنظمة على مستوى المؤسسة."
+  },
+  "kind": {
+   "en": "Guidance (not mandatory)",
+   "ar": "إرشادات (غير إلزامية)"
+  },
+  "find": {
+   "en": "Free PDF. Go to the section number shown.",
+   "ar": "ملف مجاني. انتقل إلى رقم القسم المذكور."
+  }
+ },
+ "n80092": {
+  "short": "NIST SP 800-92",
+  "name": "NIST SP 800-92, Guide to Computer Security Log Management",
+  "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf",
+  "note": {
+   "en": "NIST log-management guidance (2006, still the final version; Rev. 1 is only a draft).",
+   "ar": "إرشادات NIST لإدارة السجلات (2006 وما زالت النسخة النهائية، والإصدار 1 مسودة فقط)."
+  },
+  "kind": {
+   "en": "Guidance (not mandatory)",
+   "ar": "إرشادات (غير إلزامية)"
+  },
+  "find": {
+   "en": "Free PDF. Go to the section number shown.",
+   "ar": "ملف مجاني. انتقل إلى رقم القسم المذكور."
+  }
+ },
+ "n80115": {
+  "short": "NIST SP 800-115",
+  "name": "NIST SP 800-115, Technical Guide to Information Security Testing and Assessment",
+  "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf",
+  "note": {
+   "en": "NIST guidance for planning and conducting technical security tests; this is a publication-level reference, not a numbered mandatory control.",
+   "ar": "دليل NIST لتخطيط وتنفيذ الاختبارات الأمنية مثل فحص الثغرات واختبار الاختراق."
+  },
+  "kind": {
+   "en": "Guidance (not mandatory)",
+   "ar": "إرشادات (غير إلزامية)"
+  },
+  "find": {
+   "en": "Free PDF. Go to the section number shown.",
+   "ar": "ملف مجاني. انتقل إلى رقم القسم المذكور."
+  }
+ },
+ "n80057": {
+  "short": "NIST SP 800-57",
+  "name": "NIST SP 800-57 Part 1 Rev. 5, Recommendation for Key Management",
+  "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf",
+  "note": {
+   "en": "Recommendations for cryptographic key management: key types, lifetimes and protection.",
+   "ar": "توصيات NIST لإدارة المفاتيح التشفيرية: أنواعها ومددها وحمايتها."
+  },
+  "kind": {
+   "en": "Guidance (not mandatory)",
+   "ar": "إرشادات (غير إلزامية)"
+  },
+  "find": {
+   "en": "Free PDF. Go to the section number shown.",
+   "ar": "ملف مجاني. انتقل إلى رقم القسم المذكور."
+  }
+ },
+ "n80052": {
+  "short": "NIST SP 800-52",
+  "name": "NIST SP 800-52 Rev. 2, Guidelines for the Selection and Use of TLS Implementations",
+  "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-52r2.pdf",
+  "note": {
+   "en": "Guidelines for selecting and configuring TLS.",
+   "ar": "إرشادات NIST لاختيار وإعداد بروتوكول TLS."
+  },
+  "kind": {
+   "en": "Guidance (not mandatory)",
+   "ar": "إرشادات (غير إلزامية)"
+  },
+  "find": {
+   "en": "Free PDF. Go to the section number shown.",
+   "ar": "ملف مجاني. انتقل إلى رقم القسم المذكور."
+  }
+ },
+ "dora": {
+  "short": "DORA",
+  "name": "Regulation (EU) 2022/2554, Digital Operational Resilience Act",
+  "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+  "note": {
+   "en": "EU regulation on digital operational resilience. Applies to the bank's EU financial entity within Article 2 scope.",
+   "ar": "لائحة أوروبية للصمود التشغيلي الرقمي. تنطبق على الكيان المالي الأوروبي للبنك ضمن نطاق المادة 2."
+  },
+  "kind": {
+   "en": "EU law (binding where it applies)",
+   "ar": "قانون أوروبي (ملزم عند انطباقه)"
+  },
+  "find": {
+   "en": "Free on EUR-Lex. Go to the article number shown.",
+   "ar": "متاح مجاناً على EUR-Lex. انتقل إلى رقم المادة المذكور."
+  }
+ },
+
+ "egpdpl": {
+  "short": "Egypt PDPL",
+  "name": "Egypt Personal Data Protection Law No. 151 of 2020",
+  "url": "https://eg.andersen.com/wp-content/uploads/2026/02/Law-No.-151-of-2020.pdf",
+  "note": {
+   "en": "Egyptian law on the protection of personal data. It sets controller duties, breach notification to the Personal Data Protection Centre within 72 hours, and rules on moving personal data abroad. It applies to the Cairo head office.",
+   "ar": "القانون المصري لحماية البيانات الشخصية. يحدد التزامات المتحكم والإبلاغ عن الاختراق لمركز حماية البيانات الشخصية خلال 72 ساعة وقواعد نقل البيانات الشخصية إلى الخارج. ينطبق على المقر الرئيسي في القاهرة."
+  },
+  "kind": {
+   "en": "Egyptian law (binding)",
+   "ar": "قانون مصري (ملزم)"
+  },
+  "find": {
+   "en": "Unofficial English translation hosted by a law firm. The law was published in the Egyptian Official Gazette on 15 July 2020, and the Arabic text there governs. Go to the article number shown.",
+   "ar": "ترجمة إنجليزية غير رسمية منشورة على موقع مكتب محاماة. نُشر القانون في الوقائع المصرية بتاريخ 15 يوليو 2020 والنص العربي هناك هو المرجع. انتقل إلى رقم المادة المذكور."
+  }
+ },
+ "gdpr": {
+  "short": "GDPR",
+  "name": "Regulation (EU) 2016/679, General Data Protection Regulation",
+  "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+  "note": {
+   "en": "EU data protection regulation. Applies to the EU subsidiary and to processing within Article 3 territorial scope.",
+   "ar": "اللائحة الأوروبية لحماية البيانات. تنطبق على الشركة التابعة في الاتحاد الأوروبي وعلى المعالجة ضمن النطاق الإقليمي للمادة 3."
+  },
+  "kind": {
+   "en": "EU law (binding where it applies)",
+   "ar": "قانون أوروبي (ملزم عند انطباقه)"
+  },
+  "find": {
+   "en": "Free on EUR-Lex. Go to the article number shown.",
+   "ar": "متاح مجاناً على EUR-Lex. انتقل إلى رقم المادة المذكور."
+  }
+ }
+};
+
+/* ---------- Checklist items (36 items: 9 per team member) ---------- */
+var ITEMS=[
+{id:"AC-01",fx:{"en":"Enforce MFA in the identity provider and VPN for all in-scope access; remove or time-limit every exemption.","ar":"فرض المصادقة متعددة العوامل في مزود الهوية وVPN لكل وصول ضمن النطاق وإلغاء أي استثناء أو تحديد مدته."},d:"ac",r:"H",u:0,o:"itops",
+ t:{"en":"A password alone must never open a sensitive system.","ar":"كلمة المرور وحدها لا تكفي لفتح أي نظام حساس."},
+ s:[["pci","8.4.1 · 8.4.2 · 8.4.3",{"en":"MFA for non-console admin access into the CDE, all non-console access into the CDE, and remote access that could access or impact it","ar":"المصادقة متعددة العوامل للوصول الإداري غير المباشر إلى بيئة بيانات البطاقات، وكل وصول غير مباشر إليها، والوصول عن بُعد الذي قد يصل إليها أو يؤثر فيها"}],["iso","A.8.5",{"en":"Secure authentication","ar":"المصادقة الآمنة"}],["swift","4.2",{"en":"Multi-factor authentication (mandatory)","ar":"المصادقة متعددة العوامل (إلزامي)"}],["csf","PR.AA-03",{"en":"Users, services and hardware are authenticated","ar":"مصادقة المستخدمين والخدمات والأجهزة"}]],
+ q:{"en":"Is multi-factor authentication enforced for all non-console administrative and user access into the cardholder data environment, the SWIFT environment, and all remote access that could reach or affect them?","ar":"هل تُفرض المصادقة متعددة العوامل على كل وصول إداري أو مستخدم غير مباشر إلى بيئة بيانات حاملي البطاقات وبيئة سويفت، وكل وصول عن بُعد قد يصل إليهما أو يؤثر فيهما؟"},
+ a:{"en":["Obtain the identity-provider and VPN policy exports that show MFA as a required control.","Run a live test: sign in as an admin and as a remote user and confirm a second factor is requested.","List accounts exempted from MFA (service and break-glass accounts) and confirm approvals and compensating controls."],"ar":["الحصول على تصدير سياسات مزوّد الهوية والشبكة الافتراضية الخاصة (VPN) الذي يبيّن أن المصادقة متعددة العوامل إلزامية.","إجراء اختبار مباشر: تسجيل الدخول بحساب مسؤول وحساب وصول عن بُعد والتأكد من طلب عامل ثانٍ.","حصر الحسابات المستثناة (حسابات الخدمة وحسابات الطوارئ) والتأكد من وجود موافقات وضوابط تعويضية."]},
+ w:{"en":"Stolen or guessed passwords are a very common way into organizations. A second factor stops most password-only attacks before they reach payment systems.","ar":"كلمات المرور المسروقة أو المخمّنة وسيلة شائعة جداً لاختراق المؤسسات، والعامل الثاني يوقف معظم الهجمات المعتمدة على كلمة المرور قبل وصولها إلى أنظمة الدفع."},
+ rj:{"en":"High: one stolen password could reach card or payment systems. Immediate: enforcing MFA is usually a configuration change and closes a direct entry path.","ar":"مرتفع: كلمة مرور مسروقة واحدة قد تصل إلى أنظمة البطاقات أو المدفوعات. فوري: تفعيل المصادقة متعددة العوامل تغيير إعدادات غالباً ويغلق مدخلاً مباشراً."}},
+{id:"AC-02",fx:{"en":"Define role profiles, remove rights outside them, and schedule a six-monthly review signed by system owners.","ar":"تعريف ملفات الأدوار وسحب الصلاحيات الخارجة عنها وجدولة مراجعة نصف سنوية يعتمدها مالكو الأنظمة."},d:"ac",r:"H",u:2,o:"itops",
+ t:{"en":"Everyone gets only the access their job needs, and it is re-checked.","ar":"لكل شخص ما تحتاجه وظيفته فقط، مع إعادة المراجعة."},
+ s:[["iso","A.5.18",{"en":"Access rights","ar":"حقوق الوصول"}],["pci","7.2.2 · 7.2.4",{"en":"Least-privilege assignment; user accounts reviewed at least every six months","ar":"منح الصلاحيات بالحد الأدنى ومراجعة حسابات المستخدمين كل ستة أشهر على الأقل"}],["csf","PR.AA-05",{"en":"Access permissions follow least privilege and separation of duties","ar":"صلاحيات الوصول تتبع الحد الأدنى وفصل المهام"}]],
+ q:{"en":"Are access rights granted by job role on a least-privilege basis and reviewed at least every six months?","ar":"هل تُمنح صلاحيات الوصول وفق الدور الوظيفي بمبدأ الحد الأدنى من الصلاحيات وتُراجَع مرة كل ستة أشهر على الأقل؟"},
+ a:{"en":["Request the role-to-permission matrix for core banking, payment systems and directory groups.","Sample 20 users and compare their actual permissions with the role matrix.","Check the last two access-review records for sign-off by system owners and removal of excess rights."],"ar":["طلب مصفوفة الأدوار والصلاحيات للنظام المصرفي الأساسي وأنظمة الدفع ومجموعات الدليل.","أخذ عيّنة من 20 مستخدماً ومقارنة صلاحياتهم الفعلية بمصفوفة الأدوار.","مراجعة آخر سجلَّي مراجعة للصلاحيات والتحقق من اعتماد مالكي الأنظمة وسحب الصلاحيات الزائدة."]},
+ w:{"en":"Excess access lets one compromised or careless account reach far more data and money than its owner needs.","ar":"الصلاحيات الزائدة تتيح لحساب واحد مخترَق أو مُهمَل الوصول إلى بيانات وأموال تفوق حاجة صاحبه بكثير."},
+ rj:{"en":"High: excess rights enable fraud and widen any compromise. 1–3 months: building role matrices and reviewing users takes time.","ar":"مرتفع: الصلاحيات الزائدة تسهّل الاحتيال وتوسّع أي اختراق. 1–3 أشهر: بناء مصفوفات الأدوار ومراجعة المستخدمين يستغرق وقتاً."}},
+{id:"AC-03",fx:{"en":"Give administrators separate named admin accounts, remove unneeded privileges, and record approval for the rest.","ar":"منح المسؤولين حسابات إدارية منفصلة بأسمائهم وسحب الامتيازات غير اللازمة وتوثيق الموافقة على الباقي."},d:"ac",r:"H",u:1,o:"itops",
+ t:{"en":"Admin accounts are few, named, approved and separate.","ar":"حسابات المسؤولين قليلة ومحددة المالك ومعتمدة ومنفصلة."},
+ s:[["iso","A.8.2",{"en":"Privileged access rights","ar":"صلاحيات الوصول المميّزة"}],["pci","7.2.2",{"en":"Access for users, including privileged users, based on job function and least privilege","ar":"منح الوصول للمستخدمين بمن فيهم المميّزون حسب الوظيفة والحد الأدنى"}],["swift","1.2",{"en":"Operating system privileged account control","ar":"ضبط الحسابات المميّزة لنظام التشغيل"}],["csf","PR.AA-05",{"en":"Access permissions follow least privilege and separation of duties","ar":"صلاحيات الوصول تتبع الحد الأدنى وفصل المهام"}]],
+ q:{"en":"Are privileged access rights restricted to authorized administrators, approved, periodically reviewed, and kept separate from daily-use accounts?","ar":"هل تقتصر صلاحيات الوصول المميّزة على المسؤولين المصرّح لهم، وتخضع للموافقة والمراجعة الدورية، وتكون منفصلة عن حسابات الاستخدام اليومي؟"},
+ a:{"en":["Obtain the list of domain, database, network and SWIFT-related privileged accounts, their owners and approval records.","Sample privileged accounts and verify that each has a documented business need and an assigned owner.","Review the latest privileged-access review and confirm that unnecessary rights were removed.","Verify administrators use separate standard accounts for routine email and web browsing."],"ar":["الحصول على قائمة الحسابات ذات الامتيازات للنطاق وقواعد البيانات والشبكة وأنظمة سويفت، مع تحديد المالكين وسجلات الموافقة.","اختيار عينة من الحسابات المميّزة والتحقق من وجود حاجة عمل موثّقة ومالك محدد لكل حساب.","مراجعة أحدث مراجعة لصلاحيات الوصول المميّزة والتأكد من إزالة الصلاحيات غير الضرورية.","التحقق من استخدام المسؤولين حسابات عادية منفصلة للبريد الإلكتروني وتصفح الإنترنت."]},
+ w:{"en":"Privileged accounts are the keys to the whole environment. Attackers target them first to disable defenses and move money.","ar":"الحسابات ذات الامتيازات هي مفاتيح البيئة بأكملها، ويستهدفها المهاجمون أولاً لتعطيل الدفاعات وتحويل الأموال."},
+ rj:{"en":"High: admin accounts control the whole environment. 1–2 weeks: listing them and removing unneeded rights is quick and high value.","ar":"مرتفع: حسابات المسؤولين تتحكم في البيئة كلها. 1–2 أسبوع: حصرها وسحب الزائد سريع وعالي القيمة."}},
+{id:"AC-04",fx:{"en":"Disable all leaver accounts found and link HR termination to automatic account disablement.","ar":"تعطيل حسابات المغادرين المكتشفة وربط إنهاء الخدمة في الموارد البشرية بالتعطيل التلقائي."},d:"ac",r:"H",u:0,o:"hr",
+ t:{"en":"When someone leaves, their access ends at once.","ar":"عند مغادرة الموظف ينتهي وصوله فوراً."},
+ s:[["iso","A.5.16",{"en":"Identity management","ar":"إدارة الهويات"}],["pci","8.2.5",{"en":"Access for terminated users is immediately revoked","ar":"إلغاء وصول المستخدمين المنتهية خدمتهم فوراً"}],["swift","5.1",{"en":"Logical access control","ar":"التحكم في الوصول المنطقي"}],["csf","PR.AA-01",{"en":"Identities and credentials are managed","ar":"إدارة الهويات وبيانات الاعتماد"}]],
+ q:{"en":"Is access created, changed and removed through a documented joiner-mover-leaver process, with access of leavers removed immediately?","ar":"هل تُنشأ الصلاحيات وتُعدَّل وتُلغى عبر إجراء موثَّق للانضمام والنقل والمغادرة، مع إلغاء صلاحيات المغادرين فوراً؟"},
+ a:{"en":["Match the HR leaver lists of the last 3 months against active accounts.","Measure the time between the HR termination date and account disablement.","Check that internal transfers trigger removal of old-role access."],"ar":["مطابقة قوائم المغادرين من الموارد البشرية خلال آخر 3 أشهر مع الحسابات النشطة.","قياس الفترة بين تاريخ إنهاء الخدمة وتعطيل الحساب.","التحقق من أن النقل الوظيفي يؤدي إلى سحب صلاحيات الدور السابق."]},
+ w:{"en":"Orphaned accounts of former staff are a quiet and easy route for fraud and insider misuse.","ar":"حسابات الموظفين السابقين غير المُغلقة طريق هادئ وسهل للاحتيال وإساءة الاستخدام من الداخل."},
+ rj:{"en":"High: a former employee's live account is a ready path for misuse. Immediate: disabling leaver accounts costs little and PCI DSS requires immediate revocation.","ar":"مرتفع: حساب موظف سابق ما زال فعالاً طريق جاهز لإساءة الاستخدام. فوري: التعطيل قليل التكلفة ويشترط PCI DSS الإلغاء الفوري."}},
+{id:"AC-05",fx:{"en":"Remove unneeded badge access, enforce visitor logging, and monitor door and camera alarms.","ar":"سحب صلاحيات الدخول غير اللازمة وإلزام تسجيل الزوار ومراقبة إنذارات الأبواب والكاميرات."},d:"ac",r:"M",u:2,o:"fac",
+ t:{"en":"Only authorized people can physically reach critical equipment.","ar":"لا يصل مادياً إلى المعدات الحرجة إلا المصرّح لهم."},
+ s:[["iso","A.7.2",{"en":"Physical entry","ar":"الدخول المادي"}],["pci","9.2.1",{"en":"Facility entry controls restrict physical access to CDE systems","ar":"ضوابط دخول المنشأة تقيّد الوصول المادي إلى أنظمة بيئة البطاقات"}],["swift","3.1",{"en":"Physical security","ar":"الأمن المادي"}],["csf","PR.AA-06",{"en":"Physical access to assets is managed, monitored and enforced","ar":"إدارة الوصول المادي للأصول ومراقبته وإنفاذه"}]],
+ q:{"en":"Is physical access to data centers, network rooms and payment-processing areas restricted, logged and reviewed?","ar":"هل الوصول المادي إلى مراكز البيانات وغرف الشبكات ومناطق معالجة المدفوعات مقيّد ومسجَّل ومراجَع؟"},
+ a:{"en":["Walk to the data center entrance and confirm badge or biometric control and a visitor log.","Review the list of badge holders for the server room against current need.","Check CCTV retention and that alarms for forced or held-open doors are monitored."],"ar":["معاينة مدخل مركز البيانات والتأكد من وجود بطاقات أو بصمة وسجل زوار.","مراجعة قائمة حاملي البطاقات لغرفة الخوادم وفق الحاجة الحالية.","التحقق من مدة حفظ تسجيلات كاميرات المراقبة ومن مراقبة إنذارات الأبواب المكسورة أو المفتوحة."]},
+ w:{"en":"Someone with physical access can bypass many technical controls, steal media or plant devices on the network.","ar":"من يملك وصولاً مادياً يستطيع تجاوز كثير من الضوابط التقنية أو سرقة وسائط التخزين أو زرع أجهزة في الشبكة."},
+ rj:{"en":"Medium: exploitation needs someone on site. 1–3 months: badge, camera and log changes need facilities work.","ar":"متوسط: الاستغلال يتطلب وجود شخص في الموقع. 1–3 أشهر: تعديلات البطاقات والكاميرات والسجلات تحتاج أعمال مرافق."}},
+{id:"NS-01",fx:{"en":"Separate payment and SWIFT zones with deny-by-default rules, then test the segmentation and close findings.","ar":"عزل منطقتي المدفوعات وسويفت بقواعد تمنع كل شيء افتراضياً ثم اختبار العزل وإغلاق الملاحظات."},d:"ns",r:"H",u:2,o:"itops",
+ t:{"en":"Payment systems are walled off from office networks.","ar":"أنظمة الدفع معزولة عن شبكة المكاتب."},
+ s:[["pci","1.3.1 · 1.3.2 · 1.4.1 · 11.4.5",{"en":"Inbound and outbound CDE traffic restricted; controls between trusted and untrusted networks; segmentation, if used, is penetration tested","ar":"تقييد الحركة الداخلة والخارجة لبيئة البطاقات وضوابط بين الشبكات الموثوقة وغير الموثوقة واختبار العزل إن استُخدم"}],["iso","A.8.22",{"en":"Segregation of networks","ar":"فصل الشبكات"}],["swift","1.1",{"en":"Swift environment protection","ar":"حماية بيئة سويفت"}],["csf","PR.IR-01",{"en":"Networks and environments are protected from unauthorized logical access","ar":"حماية الشبكات والبيئات من الوصول المنطقي غير المصرّح"}]],
+ q:{"en":"Are the cardholder data environment and SWIFT zone segmented from the corporate network, and has the segmentation been tested within the last 12 months?","ar":"هل بيئة بيانات حاملي البطاقات ومنطقة سويفت معزولتان عن شبكة المؤسسة، وهل اختُبر هذا العزل خلال آخر 12 شهراً؟"},
+ a:{"en":["Obtain current network and data-flow diagrams showing zone boundaries.","Review firewall rules between the corporate and payment zones for deny-by-default.","Read the latest segmentation test report (at least annual) and check that findings were closed."],"ar":["الحصول على مخططات الشبكة وتدفق البيانات الحالية التي تبيّن حدود المناطق.","مراجعة قواعد الجدار الناري بين شبكة المؤسسة ومنطقة المدفوعات للتأكد من منع كل شيء افتراضياً.","قراءة أحدث تقرير اختبار عزل (سنوي على الأقل) والتحقق من إغلاق الملاحظات."]},
+ w:{"en":"Segmentation keeps an intrusion into an office laptop from turning into access to payment systems and customer card data.","ar":"العزل يمنع تحوّل اختراق حاسوب مكتبي إلى وصول لأنظمة الدفع وبيانات بطاقات العملاء."},
+ rj:{"en":"High: weak separation turns one infected laptop into a payment incident. 1–3 months: re-architecting zones needs planned changes.","ar":"مرتفع: ضعف العزل يحوّل حاسوباً مصاباً إلى حادث في المدفوعات. 1–3 أشهر: إعادة تصميم المناطق تتطلب تغييرات مخططة."}},
+{id:"NS-02",fx:{"en":"Remove unused or over-broad rules, fix weak wireless settings, and schedule six-monthly reviews with named approvers.","ar":"حذف القواعد غير المستخدمة أو الواسعة وإصلاح إعدادات اللاسلكي الضعيفة وجدولة مراجعة نصف سنوية بمعتمِدين محددين."},d:"ns",r:"M",u:2,o:"itops",
+ t:{"en":"Firewall and wireless rules are cleaned up regularly.","ar":"تنظيف قواعد الجدران النارية والشبكة اللاسلكية دورياً."},
+ s:[["pci","1.2.7",{"en":"Network security control configurations reviewed at least every six months","ar":"مراجعة إعدادات ضوابط أمن الشبكة كل ستة أشهر على الأقل"}],["iso","A.8.20",{"en":"Networks security","ar":"أمن الشبكات"}],["csf","PR.IR-01",{"en":"Networks and environments are protected from unauthorized logical access","ar":"حماية الشبكات والبيئات من الوصول المنطقي غير المصرّح"}]],
+ q:{"en":"Are firewall, router and wireless configurations reviewed at least every six months, with unused and overly broad rules removed?","ar":"هل تُراجَع إعدادات الجدران النارية والموجّهات والشبكات اللاسلكية كل ستة أشهر على الأقل مع حذف القواعد غير المستخدمة والواسعة؟"},
+ a:{"en":["Request the last two rule-review records with approver names.","Sample rules with 'any' source, destination or port and ask for a business justification.","Confirm every change went through the change-management process.","Review wireless network settings: strong encryption, no default keys, guest Wi-Fi isolated, and checks for unauthorized access points."],"ar":["طلب سجلي آخر مراجعتين للقواعد مع أسماء المعتمِدين.","أخذ عيّنة من القواعد التي تحوي 'أي' مصدر أو وجهة أو منفذ وطلب مبرر عمل لها.","التأكد من مرور كل تغيير عبر إجراء إدارة التغيير.","مراجعة إعدادات الشبكة اللاسلكية: تشفير قوي ودون مفاتيح افتراضية وعزل شبكة الضيوف وفحص نقاط الوصول غير المصرح بها."]},
+ w:{"en":"Rule sets grow over time. Stale or permissive rules quietly open paths that nobody remembers approving.","ar":"قواعد الجدار الناري تتضخم مع الوقت، والقواعد القديمة أو المتساهلة تفتح مسارات لا يتذكر أحد الموافقة عليها."},
+ rj:{"en":"Medium: a review control that supports segmentation. 1–3 months: fits one review cycle.","ar":"متوسط: ضابط مراجعة يدعم العزل. 1–3 أشهر: يناسب دورة مراجعة واحدة."}},
+{id:"NS-03",fx:{"en":"Change default credentials at once, adopt hardening baselines, apply them, and scan for drift.","ar":"تغيير بيانات الاعتماد الافتراضية فوراً واعتماد خطوط تحصين وتطبيقها وفحص الانحراف عنها."},d:"ns",r:"H",u:2,o:"itops",
+ t:{"en":"No system runs on factory defaults.","ar":"لا يعمل أي نظام بإعدادات المصنع."},
+ s:[["pci","2.2.1 · 2.2.2",{"en":"Configuration standards; vendor default accounts managed","ar":"معايير الإعدادات وإدارة حسابات المورّد الافتراضية"}],["iso","A.8.9",{"en":"Configuration management","ar":"إدارة الإعدادات"}],["swift","2.3",{"en":"System hardening","ar":"تحصين الأنظمة"}],["csf","PR.PS-01",{"en":"Configuration management practices are established and applied","ar":"وضع ممارسات إدارة الإعدادات وتطبيقها"}]],
+ q:{"en":"Are servers, network devices and databases built from approved hardening baselines, with vendor default accounts removed or changed?","ar":"هل تُبنى الخوادم وأجهزة الشبكة وقواعد البيانات من خطوط أساس معتمدة للتحصين مع إزالة أو تغيير حسابات المورّد الافتراضية؟"},
+ a:{"en":["Request the hardening standards (for example CIS Benchmarks) and the list of systems they apply to.","Run or review a configuration-compliance scan on a sample of systems.","Check that insecure services and ports are disabled and exceptions are documented."],"ar":["طلب معايير التحصين (مثل معايير CIS) وقائمة الأنظمة التي تنطبق عليها.","تشغيل أو مراجعة فحص امتثال الإعدادات على عيّنة من الأنظمة.","التحقق من تعطيل الخدمات والمنافذ غير الآمنة وتوثيق الاستثناءات."]},
+ w:{"en":"Default settings are public knowledge, and automated tools look for systems left on them.","ar":"الإعدادات الافتراضية معروفة للجميع، والأدوات الآلية تبحث عن الأنظمة المتروكة عليها."},
+ rj:{"en":"High: default credentials are publicly known. 1–3 months: baselines must be written, tested and rolled out (change any default password found immediately).","ar":"مرتفع: بيانات الاعتماد الافتراضية معروفة للعموم. 1–3 أشهر: كتابة الخطوط الأساسية واختبارها وتطبيقها (مع تغيير أي كلمة افتراضية فوراً)."}},
+{id:"NS-04",fx:{"en":"Deploy sensors at uncovered boundaries, keep rules updated, and assign alert triage with response times.","ar":"نشر المستشعرات عند الحدود غير المغطاة وتحديث القواعد وتكليف فريق بفرز التنبيهات بأزمنة استجابة."},d:"ns",r:"H",u:2,o:"soc",
+ t:{"en":"Someone is watching the network and acts on alerts.","ar":"هناك من يراقب الشبكة ويتصرف عند التنبيه."},
+ s:[["pci","11.5.1",{"en":"Intrusion detection and/or prevention techniques","ar":"تقنيات كشف و/أو منع التسلل"}],["iso","A.8.16",{"en":"Monitoring activities","ar":"أنشطة المراقبة"}],["swift","6.5A",{"en":"Intrusion detection (advisory)","ar":"كشف التسلل (استشاري)"}],["csf","DE.CM-01",{"en":"Networks and network services are monitored","ar":"مراقبة الشبكات وخدماتها"}]],
+ q:{"en":"Is network traffic monitored with intrusion detection or prevention at the perimeter and at critical internal points, with alerts triaged by a named team?","ar":"هل تُراقَب حركة الشبكة بأنظمة كشف أو منع التسلل عند الحدود وعند النقاط الداخلية الحرجة مع فرز التنبيهات من فريق محدد؟"},
+ a:{"en":["Review the sensor placement diagram against the network zones.","Check signature and rule update dates.","Pick three recent alerts and trace who investigated them and how long it took."],"ar":["مراجعة مخطط توزيع المستشعرات مقابل مناطق الشبكة.","التحقق من تواريخ تحديث التواقيع والقواعد.","اختيار ثلاثة تنبيهات حديثة وتتبع من حقق فيها وكم استغرق ذلك."]},
+ w:{"en":"Prevention sometimes fails. Monitoring is what turns an intrusion from a months-long breach into a contained event.","ar":"الوقاية تفشل أحياناً، والمراقبة هي ما يحوّل التسلل من اختراق يدوم شهوراً إلى حادث محصور."},
+ rj:{"en":"High: without detection an intrusion can continue unnoticed. 1–3 months: sensor placement, tuning and triage procedures take time.","ar":"مرتفع: دون كشف قد يستمر التسلل دون ملاحظة. 1–3 أشهر: توزيع المستشعرات وضبطها وإجراءات الفرز تستغرق وقتاً."}},
+{id:"NS-05",fx:{"en":"Install protection on uncovered systems, lock tamper settings, and enforce SPF, DKIM and DMARC.","ar":"تثبيت الحماية على الأنظمة غير المغطاة ومنع العبث بالإعدادات وفرض SPF وDKIM وDMARC."},d:"ns",r:"H",u:1,o:"soc",
+ t:{"en":"Malware and phishing are blocked, and users cannot switch protection off.","ar":"حجب البرمجيات الخبيثة والتصيّد دون إمكانية تعطيل الحماية."},
+ s:[["pci","5.2.1 · 5.3.5 · 5.4.1",{"en":"Anti-malware deployed; users cannot disable it without authorization; anti-phishing protection","ar":"نشر مكافحة البرمجيات الخبيثة ومنع المستخدمين من تعطيلها دون تصريح والحماية من التصيّد"}],["iso","A.8.7",{"en":"Protection against malware","ar":"الحماية من البرمجيات الخبيثة"}],["swift","6.1",{"en":"Malware protection","ar":"الحماية من البرمجيات الخبيثة"}],["csf","DE.CM-09",{"en":"Hardware, software, runtime environments and data are monitored","ar":"مراقبة الأجهزة والبرمجيات وبيئات التشغيل والبيانات"}]],
+ q:{"en":"Are endpoints, servers, email and web gateways protected against malware and phishing, with protection kept current and resistant to tampering?","ar":"هل الأجهزة الطرفية والخوادم وبوابات البريد والويب محمية من البرمجيات الخبيثة والتصيّد مع تحديث الحماية ومنع العبث بها؟"},
+ a:{"en":["Pull the endpoint-protection console report showing coverage and out-of-date agents.","Confirm email filtering for attachments, links and spoofed domains (SPF, DKIM, DMARC).","Verify users cannot disable protection and that detections are forwarded to the SOC."],"ar":["استخراج تقرير وحدة تحكم حماية الأجهزة الطرفية الذي يبيّن التغطية والعملاء غير المحدَّثين.","التأكد من فلترة البريد للمرفقات والروابط والنطاقات المنتحلة (SPF وDKIM وDMARC).","التحقق من عدم قدرة المستخدمين على تعطيل الحماية وإرسال الاكتشافات إلى مركز العمليات الأمنية."]},
+ w:{"en":"Phishing and malware are the usual start of ransomware and payment-fraud incidents.","ar":"التصيّد والبرمجيات الخبيثة هما البداية المعتادة لحوادث الفدية والاحتيال في المدفوعات."},
+ rj:{"en":"High: a common start of ransomware and fraud. 1–2 weeks: coverage gaps and email settings can be fixed quickly.","ar":"مرتفع: بداية شائعة للفدية والاحتيال. 1–2 أسبوع: يمكن سد ثغرات التغطية وإعدادات البريد سريعاً."}},
+{id:"AV-01",fx:{"en":"Build one asset register with owners and reconcile it regularly using automated discovery.","ar":"إنشاء سجل أصول موحد بمالكين ومطابقته دورياً بأدوات الاكتشاف الآلي."},d:"av",r:"H",u:2,o:"itops",
+ t:{"en":"You cannot protect what you have not listed.","ar":"لا يمكن حماية ما لم يُحصَر."},
+ s:[["iso","A.5.9",{"en":"Inventory of information and other associated assets","ar":"حصر المعلومات والأصول المرتبطة"}],["pci","12.5.1",{"en":"Inventory of in-scope system components is kept current","ar":"تحديث حصر مكونات الأنظمة ضمن النطاق"}],["csf","ID.AM-01 · ID.AM-02 · ID.AM-07",{"en":"Inventories of hardware; of software, services and systems; and of data","ar":"حصر الأجهزة، والبرمجيات والخدمات والأنظمة، والبيانات"}]],
+ q:{"en":"Is there a complete, current inventory of hardware, software, cloud services and data stores, each with a named owner?","ar":"هل يوجد حصر كامل ومحدَّث للأجهزة والبرمجيات والخدمات السحابية ومخازن البيانات، لكل منها مالك محدد؟"},
+ a:{"en":["Request the asset register and its last update date.","Pick 10 devices from the server room and 10 from the register and check both directions.","Ask how shadow IT and newly deployed cloud assets are discovered."],"ar":["طلب سجل الأصول وتاريخ آخر تحديث له.","اختيار 10 أجهزة من غرفة الخوادم و10 من السجل والتحقق في الاتجاهين.","السؤال عن كيفية اكتشاف تقنية المعلومات الخفية والأصول السحابية الجديدة."]},
+ w:{"en":"A bank cannot protect, patch or monitor what it does not know it has. Unknown assets are where breaches hide.","ar":"لا يستطيع البنك حماية أو ترقيع أو مراقبة ما لا يعلم بوجوده، والأصول المجهولة هي مكان اختباء الاختراقات."},
+ rj:{"en":"High: patching, scanning and monitoring all depend on the inventory. 1–3 months: discovery and ownership assignment take time.","ar":"مرتفع: التحديث والفحص والمراقبة تعتمد على الحصر. 1–3 أشهر: الاكتشاف وتعيين المالكين يستغرقان وقتاً."}},
+{id:"AV-02",fx:{"en":"Start quarterly internal and ASV scans, assign each high or critical finding, and rescan to confirm closure.","ar":"بدء فحوص داخلية وفحوص ASV ربع سنوية وتكليف كل نتيجة عالية أو حرجة وإعادة الفحص لإثبات الإغلاق."},d:"av",r:"H",u:2,o:"soc",
+ t:{"en":"Scan every quarter and prove the findings were fixed.","ar":"فحص كل ربع سنة وإثبات معالجة النتائج."},
+ s:[["pci","11.3.1 · 11.3.2",{"en":"Internal and external vulnerability scans at least once every three months","ar":"فحوص ثغرات داخلية وخارجية كل ثلاثة أشهر على الأقل"}],["iso","A.8.8",{"en":"Management of technical vulnerabilities","ar":"إدارة الثغرات التقنية"}],["swift","2.7",{"en":"Vulnerability scanning","ar":"فحص الثغرات"}],["csf","ID.RA-01",{"en":"Vulnerabilities in assets are identified, validated and recorded","ar":"تحديد ثغرات الأصول والتحقق منها وتسجيلها"}]],
+ q:{"en":"Are internal and external vulnerability scans run at least quarterly, with findings ranked and tracked to closure?","ar":"هل تُجرى فحوص الثغرات الداخلية والخارجية كل ثلاثة أشهر على الأقل مع ترتيب النتائج ومتابعتها حتى الإغلاق؟"},
+ a:{"en":["Collect the last four scan reports. Where PCI applies, check that external scans come from an approved scanning vendor (ASV).","Verify high-severity findings have owners, due dates and re-scan evidence.","Compare scan coverage with the asset inventory."],"ar":["جمع تقارير آخر أربعة فحوص، والتأكد حيث ينطبق PCI أن الفحوص الخارجية من جهة فحص معتمدة (ASV).","التحقق من أن النتائج عالية الخطورة لها مسؤولون ومواعيد وأدلة إعادة فحص.","مقارنة تغطية الفحص بحصر الأصول."]},
+ w:{"en":"Regular scanning finds known weaknesses before attackers do, and tracking proves they were fixed.","ar":"الفحص الدوري يكتشف نقاط الضعف المعروفة قبل المهاجمين، والمتابعة تثبت أنها عُولجت."},
+ rj:{"en":"High: unfound weaknesses stay exploitable. 1–3 months: one full scan, fix and rescan cycle.","ar":"مرتفع: الثغرات غير المكتشفة تبقى قابلة للاستغلال. 1–3 أشهر: دورة كاملة من الفحص والإصلاح وإعادة الفحص."}},
+{id:"AV-03",fx:{"en":"Install or mitigate overdue critical patches now, set deadlines per severity, and report overdue patches to the CISO.","ar":"تثبيت التحديثات الحرجة المتأخرة أو تخفيف خطرها الآن وتحديد مهلة لكل درجة خطورة ورفع المتأخر إلى مدير أمن المعلومات."},d:"av",r:"H",u:0,o:"itops",
+ t:{"en":"Critical patches go in within one month.","ar":"تثبيت التحديثات الحرجة خلال شهر."},
+ s:[["pci","6.3.3",{"en":"Critical patches installed within one month of release; other patches within a timeframe set by risk","ar":"تثبيت التحديثات الحرجة خلال شهر من صدورها وغيرها خلال مدة تُحدد حسب المخاطر"}],["iso","A.8.8",{"en":"Management of technical vulnerabilities","ar":"إدارة الثغرات التقنية"}],["swift","2.2",{"en":"Security updates","ar":"التحديثات الأمنية"}],["n80040","§3",{"en":"Recommendations for enterprise patch management planning","ar":"توصيات التخطيط لإدارة التحديثات"}],["csf","PR.PS-02",{"en":"Software is maintained, replaced and removed according to risk","ar":"صيانة البرمجيات واستبدالها وإزالتها حسب المخاطر"}]],
+ q:{"en":"Are security patches installed within defined deadlines, with critical patches applied within one month of release as PCI DSS requires?","ar":"هل تُثبَّت التحديثات الأمنية خلال مواعيد محددة، مع تثبيت الحرجة خلال شهر من صدورها كما يشترط PCI DSS؟"},
+ a:{"en":["Request the patch policy with deadlines per severity.","Compare deployment dates with vendor release dates for the last three critical patches.","Review the list of unpatched or end-of-life systems and their approved exceptions."],"ar":["طلب سياسة التحديثات ومواعيدها حسب الخطورة.","مقارنة تواريخ التثبيت بتواريخ إصدار المورّد لآخر ثلاثة تحديثات حرجة.","مراجعة قائمة الأنظمة غير المحدَّثة أو منتهية الدعم واستثناءاتها المعتمدة."]},
+ w:{"en":"Attackers routinely exploit known weaknesses for which a patch already exists.","ar":"يستغل المهاجمون بشكل متكرر ثغرات معروفة لها تحديثات متاحة."},
+ rj:{"en":"High: known flaws with available patches are actively targeted. Immediate: overdue critical patches should be installed or mitigated now.","ar":"مرتفع: الثغرات المعروفة ذات التحديثات المتاحة مستهدفة. فوري: يجب تثبيت التحديثات الحرجة المتأخرة أو تخفيف خطرها الآن."}},
+{id:"AV-04",fx:{"en":"Contract an independent tester for internal, external and segmentation scope, then fix and retest findings.","ar":"التعاقد مع مختبِر مستقل للنطاق الداخلي والخارجي والعزل ثم إصلاح النتائج وإعادة الاختبار."},d:"av",r:"H",u:2,o:"secmgr",
+ t:{"en":"An independent tester tries to break in at least yearly.","ar":"جهة مستقلة تحاول الاختراق سنوياً على الأقل."},
+ s:[["pci","11.4.2 · 11.4.3 · 11.4.4",{"en":"Internal and external penetration testing (annually and after significant change); findings corrected and retested","ar":"اختبار اختراق داخلي وخارجي سنوياً وبعد التغيير الجوهري مع تصحيح النتائج وإعادة الاختبار"}],["swift","7.3A",{"en":"Penetration testing (advisory)","ar":"اختبار الاختراق (استشاري)"}],["n80115","§5.2",{"en":"Penetration testing: phases and logistics","ar":"اختبار الاختراق: المراحل والترتيبات"}],["csf","ID.RA-01",{"en":"Vulnerabilities in assets are identified, validated and recorded","ar":"تحديد ثغرات الأصول والتحقق منها وتسجيلها"}]],
+ q:{"en":"Are independent penetration tests performed at least annually and after significant changes, covering internal, external and segmentation scope?","ar":"هل تُجرى اختبارات اختراق مستقلة سنوياً على الأقل وبعد التغييرات الجوهرية وتشمل النطاق الداخلي والخارجي والعزل؟"},
+ a:{"en":["Request the latest test report and the scope statement.","Check the tester's independence and qualifications.","Verify critical and high findings were fixed and retested."],"ar":["طلب أحدث تقرير اختبار وبيان النطاق.","التحقق من استقلالية الجهة المنفِّذة ومؤهلاتها.","التأكد من إصلاح النتائج الحرجة وعالية الخطورة وإعادة اختبارها."]},
+ w:{"en":"A penetration test shows how an attacker would chain weaknesses together, which scanners alone do not reveal.","ar":"اختبار الاختراق يُظهر كيف يربط المهاجم نقاط الضعف معاً، وهو ما لا تكشفه أدوات الفحص وحدها."},
+ rj:{"en":"High: it reveals chained weaknesses scanners miss. 1–3 months: scoping, contracting, testing and retesting.","ar":"مرتفع: يكشف سلاسل ضعف تفوت أدوات الفحص. 1–3 أشهر: تحديد النطاق والتعاقد والاختبار وإعادته."}},
+{id:"AV-05",fx:{"en":"Place a web application firewall or equivalent automated protection in front of online banking, add secure-coding checks to the release pipeline, and require approved tickets for every production change.","ar":"وضع جدار حماية لتطبيقات الويب أو حماية آلية مكافئة أمام الخدمات المصرفية عبر الإنترنت، وإضافة فحوص الترميز الآمن إلى مسار الإصدار، واشتراط تذكرة معتمدة لكل تغيير في بيئة الإنتاج."},d:"av",r:"H",u:2,o:"secmgr",
+ t:{"en":"Online banking applications are built, protected and changed under control.","ar":"تطبيقات الخدمات المصرفية عبر الإنترنت تُبنى وتُحمى وتُغيَّر بشكل منضبط."},
+ s:[["pci","6.2.1 · 6.4.2 · 6.5.1",{"en":"Bespoke software is developed securely; an automated technical solution detects and prevents web-based attacks on public-facing web applications; changes to production components follow established procedures","ar":"تطوير البرمجيات المخصصة بشكل آمن، وحل تقني آلي يكشف هجمات الويب ويمنعها على التطبيقات المواجهة للإنترنت، وإجراء التغييرات على مكونات الإنتاج وفق إجراءات معتمدة"}],["iso","A.8.25 · A.8.28 · A.8.32",{"en":"Secure development life cycle; secure coding; change management","ar":"دورة حياة التطوير الآمن والترميز الآمن وإدارة التغيير"}],["csf","PR.PS-06",{"en":"Secure software development practices are integrated and their performance is monitored throughout the software life cycle","ar":"دمج ممارسات تطوير البرمجيات الآمن ومراقبة أدائها طوال دورة حياة البرمجيات"}]],
+ q:{"en":"Are public-facing online banking applications developed with secure-coding practices, protected by an automated web-attack defense, and changed only through approved and tested change requests?","ar":"هل تُطوَّر تطبيقات الخدمات المصرفية المواجهة للإنترنت بممارسات ترميز آمن، وتُحمى بوسيلة آلية ضد هجمات الويب، ولا تُغيَّر إلا عبر طلبات تغيير معتمدة ومختبَرة؟"},
+ a:{"en":["Request the secure development policy and evidence of code review or automated security testing in the release pipeline.","Confirm a web application firewall or equivalent automated solution is active in blocking mode for internet-facing applications.","Sample three recent production changes and check approval, testing and rollback records."],"ar":["طلب سياسة التطوير الآمن ودليل مراجعة الشيفرة أو الاختبار الأمني الآلي في مسار الإصدار.","التأكد من تفعيل جدار حماية تطبيقات الويب أو حل آلي مكافئ بوضع الحجب للتطبيقات المواجهة للإنترنت.","أخذ عينة من ثلاثة تغييرات حديثة في الإنتاج والتحقق من سجلات الموافقة والاختبار والتراجع."]},
+ w:{"en":"Online banking is the most exposed system a bank runs. Flaws such as injection or broken access control are attacked directly from the internet, and uncontrolled changes introduce new flaws.","ar":"الخدمات المصرفية عبر الإنترنت هي أكثر أنظمة البنك انكشافاً، وثغرات مثل الحقن وكسر التحكم في الوصول تُستهدف مباشرة من الإنترنت، والتغييرات غير المنضبطة تُدخل ثغرات جديدة."},
+ rj:{"en":"High: internet-facing and directly tied to customer money. 1–3 months: needs a firewall rollout and pipeline changes.","ar":"مرتفع: مواجه للإنترنت ومرتبط مباشرة بأموال العملاء. 1–3 أشهر: يحتاج نشر جدار الحماية وتعديلات في مسار الإصدار."}},
+{id:"IR-01",fx:{"en":"Write and approve the plan with roles, severity levels, contacts and a 24/7 on-call rota.","ar":"كتابة الخطة واعتمادها بالأدوار ومستويات الخطورة وجهات الاتصال ومناوبة على مدار الساعة."},d:"ir",r:"H",u:1,o:"ciso",
+ t:{"en":"Everyone knows who does what when an incident hits.","ar":"الجميع يعرف دوره عند وقوع الحادث."},
+ s:[["pci","12.10.1 · 12.10.3",{"en":"Incident response plan ready to activate; named personnel available 24/7","ar":"خطة استجابة جاهزة للتفعيل وموظفون محددون متاحون على مدار الساعة"}],["iso","A.5.24",{"en":"Information security incident management planning and preparation","ar":"التخطيط والإعداد لإدارة الحوادث"}],["swift","7.1",{"en":"Cyber incident response planning","ar":"التخطيط للاستجابة للحوادث السيبرانية"}],["csf","ID.IM-04 · RS.MA-01",{"en":"Incident response plans are established and maintained; the plan is executed when an incident is declared","ar":"وضع خطط الاستجابة وصيانتها وتنفيذ الخطة عند إعلان الحادث"}],["n80061","§3",{"en":"CSF 2.0 community profile for incident risk management","ar":"ملف CSF 2.0 المجتمعي لإدارة مخاطر الحوادث"}]],
+ q:{"en":"Is there an approved incident response plan with defined roles, severity levels, contact lists and 24/7 on-call coverage?","ar":"هل توجد خطة اعتمدتها الإدارة للاستجابة للحوادث تحدد الأدوار ومستويات الخطورة وقوائم الاتصال وتغطية على مدار الساعة؟"},
+ a:{"en":["Request the plan, its approval date and last review date.","Test the call tree by asking who is on call for an incident on Saturday night.","Check that the plan covers ransomware, payment fraud, data breach and third-party incidents."],"ar":["طلب الخطة وتاريخ اعتمادها وآخر مراجعة لها.","اختبار شجرة الاتصال بالسؤال عن جهة المناوبة لحادث يقع مساء السبت.","التحقق من أن الخطة تغطي الفدية والاحتيال في المدفوعات وتسرب البيانات وحوادث الأطراف الثالثة."]},
+ w:{"en":"In an incident, minutes matter. A plan agreed in advance avoids confusion, delay and costly mistakes.","ar":"في الحادث الدقائق مهمة، والخطة المتفق عليها مسبقاً تتجنب الارتباك والتأخير والأخطاء المكلفة."},
+ rj:{"en":"High: no plan means slow, uncoordinated response. 1–2 weeks: roles, contacts and on-call rota can be agreed quickly.","ar":"مرتفع: غياب الخطة يعني استجابة بطيئة غير منسقة. 1–2 أسبوع: يمكن الاتفاق على الأدوار وجهات الاتصال والمناوبة سريعاً."}},
+{id:"IR-02",fx:{"en":"Run a tabletop exercise with executives, assign the lessons as actions, and repeat yearly.","ar":"إجراء تمرين نظري بمشاركة الإدارة العليا وتكليف الدروس كمهام وتكراره سنوياً."},d:"ir",r:"M",u:2,o:"secmgr",
+ t:{"en":"The plan is rehearsed every year and improved.","ar":"تُجرَّب الخطة سنوياً وتُحسَّن."},
+ s:[["pci","12.10.2",{"en":"Plan reviewed and tested at least once every 12 months","ar":"مراجعة الخطة واختبارها كل 12 شهراً على الأقل"}],["csf","ID.IM-02",{"en":"Improvements are identified from security tests and exercises","ar":"تحديد التحسينات من الاختبارات والتمارين"}],["iso","A.5.27",{"en":"Learning from information security incidents","ar":"التعلّم من حوادث أمن المعلومات"}]],
+ q:{"en":"Is the incident response plan tested at least annually through tabletop or technical exercises, and are lessons fed back into the plan?","ar":"هل تُختبر خطة الاستجابة للحوادث سنوياً على الأقل عبر تمارين نظرية أو تقنية وهل تُغذّى الدروس المستفادة في الخطة؟"},
+ a:{"en":["Request the last exercise report with attendees and scenarios.","Check that executives and business owners, not only IT, took part.","Confirm action items from the exercise were assigned and closed."],"ar":["طلب تقرير آخر تمرين مع الحضور والسيناريوهات.","التحقق من مشاركة الإدارة العليا وأصحاب الأعمال وليس تقنية المعلومات فقط.","التأكد من تكليف بنود العمل الناتجة عن التمرين وإغلاقها."]},
+ w:{"en":"An untested plan usually fails under pressure. Exercises expose gaps while the cost of failure is still low.","ar":"الخطة التي لم تُختبر تفشل عادة تحت الضغط، والتمارين تكشف الثغرات والخسارة ما زالت قليلة."},
+ rj:{"en":"Medium: improves an existing plan rather than creating protection. 1–3 months: time to schedule an exercise with executives.","ar":"متوسط: يحسّن خطة قائمة. 1–3 أشهر: وقت لجدولة تمرين مع الإدارة."}},
+{id:"IR-03",fx:{"en":"Send all critical log sources to a protected central platform, set 12-month retention, and assign daily review.","ar":"إرسال كل مصادر السجلات الحرجة إلى منصة مركزية محمية وضبط الحفظ 12 شهراً وتكليف المراجعة اليومية."},d:"ir",r:"H",u:2,o:"soc",
+ t:{"en":"Keep trustworthy logs and read them.","ar":"حفظ سجلات موثوقة ومراجعتها."},
+ s:[["pci","10.2.1 · 10.3.2 · 10.4.1 · 10.5.1 · 10.6.1",{"en":"Logs enabled, protected from modification, key logs reviewed daily, kept 12 months (3 immediately available), clocks synchronized","ar":"تفعيل السجلات وحمايتها من التعديل ومراجعة السجلات الأساسية يومياً وحفظها 12 شهراً (3 متاحة فوراً) ومزامنة الساعات"}],["iso","A.8.15",{"en":"Logging","ar":"التسجيل"}],["swift","6.4",{"en":"Logging and monitoring","ar":"التسجيل والمراقبة"}],["n80092","§5",{"en":"Log management operational processes","ar":"العمليات التشغيلية لإدارة السجلات"}],["csf","PR.PS-04",{"en":"Log records are generated and available for continuous monitoring","ar":"توليد السجلات وإتاحتها للمراقبة المستمرة"}]],
+ q:{"en":"Are logs from critical systems collected centrally, protected from modification, reviewed daily, and retained for at least 12 months (3 months immediately available)?","ar":"هل تُجمع سجلات الأنظمة الحرجة مركزياً وتُحمى من التعديل وتُراجع يومياً وتُحفظ 12 شهراً على الأقل (3 أشهر متاحة فوراً)؟"},
+ a:{"en":["Request the list of log sources and compare it with the asset inventory.","Confirm time synchronization and that admins cannot delete logs.","Ask to see a log retrieved from 10 months ago and the last alert-tuning record.","Check evidence of daily review of security event and critical-system logs."],"ar":["طلب قائمة مصادر السجلات ومقارنتها بحصر الأصول.","التأكد من مزامنة الوقت وعدم قدرة المسؤولين على حذف السجلات.","طلب عرض سجل عمره 10 أشهر وآخر سجل لضبط التنبيهات.","التحقق من دليل المراجعة اليومية لسجلات الأحداث الأمنية والأنظمة الحرجة."]},
+ w:{"en":"Without reliable logs, a bank cannot tell what an attacker did or prove it to regulators.","ar":"بدون سجلات موثوقة لا يستطيع البنك معرفة ما فعله المهاجم ولا إثباته أمام الجهات الرقابية."},
+ rj:{"en":"High: without logs an attack cannot be detected or reconstructed. 1–3 months: onboarding all sources and retention storage.","ar":"مرتفع: دون سجلات لا يمكن كشف الهجوم أو إعادة بنائه. 1–3 أشهر: ربط المصادر وتوفير تخزين الحفظ."}},
+{id:"IR-04",fx:{"en":"Create a notification matrix with deadlines, decision owner and templates, then rehearse it.","ar":"إعداد مصفوفة إبلاغ بالمهل وصاحب القرار والنماذج ثم التدرب عليها."},d:"ir",r:"H",u:1,o:"dpo",
+ t:{"en":"Know whom to notify, by when, and who decides.","ar":"معرفة من يُبلَّغ ومتى ومن يقرر."},
+ s:[["gdpr","Arts. 33–34",{"en":"Notify the supervisory authority (within 72 hours where feasible) and affected people when the risk is high","ar":"إبلاغ السلطة الرقابية (خلال 72 ساعة حيثما أمكن) وإبلاغ المتأثرين عند ارتفاع الخطر"}],["dora","Art. 19",{"en":"Reporting of major ICT-related incidents","ar":"الإبلاغ عن حوادث تقنية المعلومات الكبرى"}],["iso","A.5.5",{"en":"Contact with authorities","ar":"التواصل مع السلطات"}],["csf","RS.CO-02",{"en":"Internal and external stakeholders are notified of incidents","ar":"إبلاغ أصحاب المصلحة داخلياً وخارجياً بالحوادث"}]],
+ q:{"en":"Does the bank have a tested procedure for notifying regulators, card brands, customers and partners within legal and contractual deadlines?","ar":"هل لدى البنك إجراء مُختبَر لإبلاغ الجهات الرقابية وشبكات البطاقات والعملاء والشركاء ضمن المهل القانونية والتعاقدية؟"},
+ a:{"en":["List the regulators and contractual parties per country of operation and their deadlines (for example 72 hours under GDPR Art. 33 for EU personal-data breaches).","Check who decides that an incident is reportable and how that decision is recorded.","Confirm pre-approved notification templates exist."],"ar":["حصر الجهات الرقابية والأطراف التعاقدية لكل دولة تعمل فيها المؤسسة ومهلها (مثل 72 ساعة وفق المادة 33 من GDPR لاختراق البيانات الشخصية في الاتحاد الأوروبي).","التحقق ممن يقرر أن الحادث واجب الإبلاغ وكيف يُوثَّق القرار.","التأكد من وجود نماذج إبلاغ معتمدة مسبقاً."]},
+ w:{"en":"Late or missing notification brings fines and loss of trust on top of the incident itself.","ar":"التأخر في الإبلاغ أو إغفاله يجلب غرامات وفقدان ثقة فوق الحادث نفسه."},
+ rj:{"en":"High: missed legal deadlines bring penalties. 1–2 weeks: a notification matrix and templates are documentation work.","ar":"مرتفع: تفويت المهل القانونية يجلب عقوبات. 1–2 أسبوع: مصفوفة الإبلاغ والنماذج عمل توثيقي."}},
+{id:"IR-05",fx:{"en":"Create an offline or immutable copy with separate credentials and complete a documented restore test.","ar":"إنشاء نسخة غير متصلة أو غير قابلة للتعديل ببيانات اعتماد منفصلة وإجراء اختبار استرجاع موثق."},d:"ir",r:"H",u:1,o:"itops",
+ t:{"en":"Backups an attacker cannot delete, proven by restoring.","ar":"نسخ لا يستطيع المهاجم حذفها، مثبتة بالاسترجاع."},
+ s:[["iso","A.8.13",{"en":"Information backup","ar":"النسخ الاحتياطي للمعلومات"}],["csf","PR.DS-11",{"en":"Backups are created, protected, maintained and tested","ar":"إنشاء النسخ الاحتياطية وحمايتها وصيانتها واختبارها"}],["n80034","§3.4.1 · §3.4.2",{"en":"Backup and recovery; backup methods and offsite storage","ar":"النسخ والاستعادة وطرق النسخ والتخزين خارج الموقع"}],["dora","Art. 12",{"en":"Backup policies, restoration and recovery; segregated systems for restoring","ar":"سياسات النسخ والاستعادة وأنظمة معزولة عند الاسترجاع"}]],
+ q:{"en":"Are backups of critical systems taken regularly, stored offline or immutable, encrypted, and restore-tested?","ar":"هل تُؤخذ نسخ احتياطية للأنظمة الحرجة بانتظام وتُخزَّن دون اتصال أو غير قابلة للتعديل ومشفَّرة ويُختبر استرجاعها؟"},
+ a:{"en":["Request backup schedules and the last successful restore test report.","Verify at least one copy is offline or immutable and cannot be reached with domain admin credentials.","Check backups cover core banking databases, configurations and identity systems."],"ar":["طلب جداول النسخ الاحتياطي وتقرير آخر اختبار استرجاع ناجح.","التحقق من وجود نسخة واحدة على الأقل غير متصلة أو غير قابلة للتعديل ولا يمكن الوصول إليها بصلاحيات مسؤول النطاق.","التأكد من أن النسخ تشمل قواعد بيانات النظام المصرفي الأساسي والإعدادات وأنظمة الهوية."]},
+ w:{"en":"Reliable backups are the last defense against ransomware and destructive attacks.","ar":"النسخ الاحتياطية الموثوقة هي خط الدفاع الأخير ضد الفدية والهجمات التدميرية."},
+ rj:{"en":"High: backups decide whether ransomware can be recovered from. 1–2 weeks: isolate one copy and run a restore test first.","ar":"مرتفع: النسخ تحدد إمكانية التعافي من الفدية. 1–2 أسبوع: عزل نسخة وإجراء اختبار استرجاع أولاً."}},
+{id:"IR-06",fx:{"en":"Complete the impact analysis, agree RTO and RPO, update the plans, and run a DR test.","ar":"استكمال تحليل الأثر والاتفاق على RTO وRPO وتحديث الخطط وإجراء اختبار تعافٍ."},d:"ir",r:"H",u:2,o:"secmgr",
+ t:{"en":"Critical services come back within agreed times, and it is tested.","ar":"عودة الخدمات الحرجة ضمن أزمنة متفق عليها ومختبرة."},
+ s:[["iso","A.5.29 · A.5.30",{"en":"Security during disruption; ICT readiness for business continuity","ar":"أمن المعلومات أثناء التعطل وجاهزية تقنية المعلومات لاستمرارية الأعمال"}],["n80034","§3.2 · §3.5",{"en":"Business impact analysis; plan testing, training and exercises","ar":"تحليل أثر الأعمال واختبار الخطة والتدريب والتمارين"}],["csf","RC.RP-01",{"en":"The recovery portion of the incident response plan is executed","ar":"تنفيذ جزء التعافي من خطة الاستجابة"}],["dora","Art. 11",{"en":"Response and recovery","ar":"الاستجابة والتعافي"}]],
+ q:{"en":"Are business continuity and disaster recovery plans in place with recovery time and recovery point objectives for critical services, and have they been tested?","ar":"هل توجد خطط استمرارية الأعمال والتعافي من الكوارث مع أهداف زمن ونقطة التعافي للخدمات الحرجة وهل اختُبرت؟"},
+ a:{"en":["Request the business impact analysis and the RTO/RPO for each critical service (payments, ATM, online banking).","Review the last failover or DR test result against those targets.","Confirm the alternate site and the communication plan for customers and staff."],"ar":["طلب تحليل أثر الأعمال وأهداف RTO وRPO لكل خدمة حرجة (المدفوعات والصراف الآلي والخدمات عبر الإنترنت).","مراجعة نتيجة آخر اختبار تحويل أو تعافٍ مقارنة بتلك الأهداف.","التأكد من وجود الموقع البديل وخطة التواصل مع العملاء والموظفين."]},
+ w:{"en":"Customers and regulators expect critical banking services to resume within agreed times after any disruption.","ar":"يتوقع العملاء والجهات الرقابية استئناف الخدمات المصرفية الحرجة خلال أزمنة متفق عليها بعد أي انقطاع."},
+ rj:{"en":"High: long outages hit customers and regulators. 1–3 months: impact analysis and a DR test need planning.","ar":"مرتفع: الانقطاع الطويل يؤثر في العملاء والجهات الرقابية. 1–3 أشهر: تحليل الأثر واختبار التعافي يحتاجان تخطيطاً."}},
+{id:"IR-07",fx:{"en":"Approve an annual resilience testing programme for critical systems, assign owners to findings, and confirm with the EU regulator whether threat-led testing applies.","ar":"اعتماد برنامج سنوي لاختبار الصمود للأنظمة الحرجة وتكليف مالكين للنتائج والتأكد من الجهة الرقابية الأوروبية إن كان الاختبار القائم على التهديدات ينطبق."},d:"ir",r:"M",u:3,o:"secmgr",
+ t:{"en":"Resilience is tested on a schedule, not only after an incident.","ar":"يُختبر الصمود وفق جدول وليس بعد الحادث فقط."},
+ s:[["dora","Arts. 24 · 25 · 26",{"en":"General requirements for digital operational resilience testing; testing of ICT tools and systems; advanced threat-led penetration testing (TLPT) for designated entities","ar":"المتطلبات العامة لاختبار الصمود التشغيلي الرقمي، واختبار أدوات وأنظمة تقنية المعلومات، واختبار الاختراق المتقدم القائم على التهديدات للكيانات المحددة"}],["iso","A.5.30",{"en":"ICT readiness for business continuity","ar":"جاهزية تقنية المعلومات لاستمرارية الأعمال"}],["csf","ID.IM-02",{"en":"Improvements are identified from security tests and exercises","ar":"تحديد التحسينات من الاختبارات والتمارين الأمنية"}]],
+ q:{"en":"Does the EU subsidiary run a documented, risk-based programme that tests the resilience of its critical ICT systems at least yearly, and has it checked whether its regulator requires threat-led penetration testing?","ar":"هل تنفذ الشركة التابعة في الاتحاد الأوروبي برنامجاً موثقاً قائماً على المخاطر لاختبار صمود أنظمتها الحرجة سنوياً على الأقل، وهل تحققت إن كانت جهتها الرقابية تشترط اختبار الاختراق القائم على التهديدات؟"},
+ a:{"en":["Request the annual testing programme and the latest results for critical or important functions.","Check whether the competent authority has designated the entity for threat-led testing under Art. 26 and the status of any test.","Verify findings have owners and due dates and feed the risk register."],"ar":["طلب برنامج الاختبار السنوي وأحدث النتائج للوظائف الحرجة أو المهمة.","التحقق إن كانت الجهة المختصة قد حددت الكيان للاختبار القائم على التهديدات وفق المادة 26 وحالة أي اختبار.","التأكد من أن للنتائج مالكين ومواعيد وأنها تغذي سجل المخاطر."]},
+ w:{"en":"Regulators expect proof that critical services were tested before a real attack. Testing exposes failures in recovery, failover and detection while mistakes are still cheap.","ar":"تتوقع الجهات الرقابية دليلاً على اختبار الخدمات الحرجة قبل أي هجوم حقيقي، والاختبار يكشف أعطال التعافي والتحويل والكشف والخطأ ما زال قليل التكلفة."},
+ rj:{"en":"Medium: applies to the EU subsidiary and builds on AV-04 and IR-02. 3–6 months: programme design and scheduling.","ar":"متوسط: ينطبق على الشركة التابعة الأوروبية ويبني على AV-04 وIR-02. 3–6 أشهر: تصميم البرنامج وجدولته."}},
+{id:"DP-01",fx:{"en":"Delete or protect clear-text card numbers found, then encrypt or tokenize every storage location.","ar":"حذف أو حماية أرقام البطاقات المكتشفة بنص صريح ثم تشفير أو ترميز كل أماكن التخزين."},d:"dp",r:"H",u:1,o:"itops",
+ t:{"en":"Stolen storage must be unreadable.","ar":"يجب أن يكون التخزين المسروق غير مقروء."},
+ s:[["pci","3.5.1",{"en":"PAN is rendered unreadable anywhere it is stored","ar":"جعل رقم البطاقة (PAN) غير مقروء أينما خُزّن"}],["iso","A.8.24",{"en":"Use of cryptography","ar":"استخدام التشفير"}],["csf","PR.DS-01",{"en":"Data-at-rest is protected","ar":"حماية البيانات المخزّنة"}],["gdpr","Art. 32",{"en":"Security of processing, including encryption as appropriate","ar":"أمن المعالجة بما فيه التشفير حسب الملاءمة"}]],
+ q:{"en":"Is sensitive data (card numbers, account and customer identifiers) encrypted or otherwise rendered unreadable wherever it is stored, including databases, backups and laptops?","ar":"هل البيانات الحساسة (أرقام البطاقات ومعرّفات الحسابات والعملاء) مشفَّرة أو غير مقروءة أينما خُزِّنت، بما في ذلك قواعد البيانات والنسخ الاحتياطية والحواسيب المحمولة؟"},
+ a:{"en":["Request the data-flow map showing where card and customer data is stored.","Verify encryption settings on a sample of databases, file shares and laptops.","Search for clear-text card numbers in files and logs."],"ar":["طلب خريطة تدفق البيانات التي تبيّن أماكن تخزين بيانات البطاقات والعملاء.","التحقق من إعدادات التشفير على عيّنة من قواعد البيانات ومشاركات الملفات والحواسيب المحمولة.","البحث عن أرقام بطاقات بنص صريح في الملفات والسجلات."]},
+ w:{"en":"If storage is stolen or misconfigured, encryption keeps the data unusable to the thief.","ar":"إذا سُرق التخزين أو أُسيء إعداده فإن التشفير يُبقي البيانات غير قابلة للاستخدام لدى السارق."},
+ rj:{"en":"High: direct exposure of card and customer data. 1–2 weeks: remove or protect any clear-text card numbers found; wider encryption follows.","ar":"مرتفع: كشف مباشر لبيانات البطاقات والعملاء. 1–2 أسبوع: إزالة أو حماية أي أرقام بطاقات بنص صريح ثم توسيع التشفير."}},
+{id:"DP-02",fx:{"en":"Disable obsolete protocols and weak ciphers, require TLS 1.2 or higher, and track certificate expiry.","ar":"تعطيل البروتوكولات القديمة والخوارزميات الضعيفة واشتراط TLS 1.2 أو أعلى وتتبع انتهاء الشهادات."},d:"dp",r:"H",u:1,o:"itops",
+ t:{"en":"Data on the move is encrypted with current protocols.","ar":"البيانات المنقولة مشفرة ببروتوكولات حديثة."},
+ s:[["pci","4.2.1",{"en":"Strong cryptography protects PAN sent over open, public networks","ar":"تشفير قوي لرقم البطاقة عند إرساله عبر الشبكات العامة المفتوحة"}],["swift","2.1",{"en":"Internal data flow security","ar":"أمن تدفق البيانات الداخلي"}],["csf","PR.DS-02",{"en":"Data-in-transit is protected","ar":"حماية البيانات أثناء النقل"}],["n80052","§3.1",{"en":"Protocol version support: TLS 1.2 required, TLS 1.3 support expected (written for US federal systems)","ar":"دعم إصدارات البروتوكول: TLS 1.2 مطلوب ودعم TLS 1.3 متوقع (موجه للأنظمة الفيدرالية الأمريكية)"}],["iso","A.8.24",{"en":"Use of cryptography","ar":"استخدام التشفير"}]],
+ q:{"en":"Is sensitive data protected with strong encryption (TLS 1.2 or higher) over public networks, and with secure protocols on internal and partner connections?","ar":"هل تُحمى البيانات الحساسة بتشفير قوي (TLS 1.2 أو أعلى) عبر الشبكات العامة، وببروتوكولات آمنة داخلياً ومع الشركاء؟"},
+ a:{"en":["Scan external endpoints and confirm obsolete protocols and weak ciphers are disabled.","Check the certificate inventory, expiry tracking and validity.","Confirm file transfers and APIs with partners use encrypted channels."],"ar":["فحص نقاط الاتصال الخارجية والتأكد من تعطيل البروتوكولات القديمة والخوارزميات الضعيفة.","مراجعة حصر الشهادات وتتبع انتهائها وصلاحيتها.","التأكد من أن نقل الملفات وواجهات الشركاء تستخدم قنوات مشفَّرة."]},
+ w:{"en":"Unencrypted traffic can be read or altered by anyone positioned on the network path.","ar":"حركة البيانات غير المشفرة يمكن قراءتها أو تعديلها من أي طرف على مسار الشبكة."},
+ rj:{"en":"High: weak transport encryption exposes data and logins. 1–2 weeks: disabling old protocols is a configuration change after compatibility checks.","ar":"مرتفع: ضعف التشفير أثناء النقل يكشف البيانات وبيانات الدخول. 1–2 أسبوع: تعطيل البروتوكولات القديمة تغيير إعدادات بعد فحص التوافق."}},
+{id:"DP-03",fx:{"en":"Document key management, inventory keys with owners, apply dual control, and rotate overdue or exposed keys.","ar":"توثيق إدارة المفاتيح وحصرها بمالكيها وتطبيق التحكم المزدوج وتدوير المفاتيح المتأخرة أو المكشوفة."},d:"dp",r:"H",u:2,o:"secmgr",
+ t:{"en":"Protect the keys as carefully as the data.","ar":"حماية المفاتيح بقدر حماية البيانات."},
+ s:[["pci","3.6.1 · 3.7.1",{"en":"Keys protecting stored account data are secured; key-management procedures","ar":"حماية مفاتيح بيانات الحسابات المخزّنة وإجراءات إدارة المفاتيح"}],["iso","A.8.24",{"en":"Use of cryptography","ar":"استخدام التشفير"}],["n80057","§5.3 · §8",{"en":"Cryptoperiods; key-management phases and functions","ar":"فترات صلاحية المفاتيح ومراحل إدارتها"}],["csf","PR.DS-01",{"en":"Data-at-rest is protected","ar":"حماية البيانات المخزّنة"}]],
+ q:{"en":"Are cryptographic keys generated, stored, rotated and retired under a documented key-management process, using HSMs or equivalent for high-value keys?","ar":"هل تُنشأ المفاتيح التشفيرية وتُخزَّن وتُدوَّر وتُسحب وفق عملية موثقة لإدارة المفاتيح مع استخدام وحدات HSM أو ما يعادلها للمفاتيح عالية القيمة؟"},
+ a:{"en":["Request the key-management policy and the key inventory with owners.","Check split knowledge and dual control for manual key operations.","Verify rotation records and the process for suspected key compromise."],"ar":["طلب سياسة إدارة المفاتيح وحصر المفاتيح مع مالكيها.","التحقق من تقسيم المعرفة والتحكم المزدوج في عمليات المفاتيح اليدوية.","التأكد من سجلات التدوير وإجراء التعامل مع الاشتباه باختراق مفتاح."]},
+ w:{"en":"Encryption is only as strong as key protection. A stolen key makes encrypted data readable.","ar":"قوة التشفير من قوة حماية المفاتيح، والمفتاح المسروق يجعل البيانات المشفرة مقروءة."},
+ rj:{"en":"High: a stolen key defeats encryption. 1–3 months: key inventory, procedures and possibly HSM changes.","ar":"مرتفع: المفتاح المسروق يُبطل التشفير. 1–3 أشهر: حصر المفاتيح والإجراءات وربما تغييرات HSM."}},
+{id:"DP-04",fx:{"en":"Approve a retention schedule and securely delete data held beyond it.","ar":"اعتماد جدول احتفاظ وحذف البيانات التي تجاوزت مدته بشكل آمن."},d:"dp",r:"M",u:3,o:"dpo",
+ t:{"en":"Delete what you no longer need.","ar":"احذف ما لم تعد تحتاجه."},
+ s:[["pci","3.2.1",{"en":"Account data storage kept to a minimum with retention and disposal policies","ar":"تقليل تخزين بيانات الحسابات بسياسات احتفاظ وإتلاف"}],["iso","A.8.10",{"en":"Information deletion","ar":"حذف المعلومات"}],["gdpr","Art. 5(1)(e)",{"en":"Storage limitation","ar":"تحديد مدة التخزين"}],["csf","ID.AM-08",{"en":"Systems, services and data are managed throughout their life cycles","ar":"إدارة الأنظمة والخدمات والبيانات طوال دورة حياتها"}]],
+ q:{"en":"Are data retention periods defined, and is data that is no longer needed securely deleted or destroyed?","ar":"هل حُدّدت فترات الاحتفاظ بالبيانات وهل تُحذف أو تُتلف البيانات التي لم تعد مطلوبة بشكل آمن؟"},
+ a:{"en":["Request the retention schedule and the legal basis for each period.","Sample old records and storage to find data held beyond its period.","Verify secure-disposal certificates for retired disks and paper records."],"ar":["طلب جدول الاحتفاظ والأساس القانوني لكل فترة.","أخذ عيّنة من السجلات والتخزين القديم للكشف عن بيانات محفوظة بعد انتهاء فترتها.","التحقق من شهادات الإتلاف الآمن للأقراص المسحوبة والسجلات الورقية."]},
+ w:{"en":"Data the bank no longer holds cannot be stolen. Excess retention increases breach impact and legal exposure.","ar":"البيانات التي لم تعد محفوظة لا يمكن سرقتها، والاحتفاظ الزائد يضاعف أثر الاختراق والتعرض القانوني."},
+ rj:{"en":"Medium: reduces impact of a breach rather than preventing entry. 3–6 months: legal retention periods must be agreed first.","ar":"متوسط: يقلل أثر الاختراق ولا يمنع الدخول. 3–6 أشهر: يجب الاتفاق على المدد القانونية أولاً."}},
+{id:"DP-05",fx:{"en":"Build a register of cross-border transfers with the licence or legal basis for each, add the Personal Data Protection Centre and the 72-hour deadline to the breach procedure, and appoint a data protection officer.","ar":"إنشاء سجل لعمليات النقل عبر الحدود مع الترخيص أو الأساس القانوني لكل منها، وإضافة مركز حماية البيانات الشخصية ومهلة 72 ساعة إلى إجراء الاختراق، وتعيين مسؤول حماية بيانات."},d:"dp",r:"H",u:2,o:"dpo",
+ t:{"en":"Egyptian customer data is handled, moved abroad and reported under Egyptian law.","ar":"تُعالج بيانات العملاء المصريين وتُنقل للخارج ويُبلَّغ عنها وفق القانون المصري."},
+ s:[["egpdpl","Arts. 7 · 14–15",{"en":"Breach notice to the Personal Data Protection Centre within 72 hours; transfers abroad need equivalent protection and a Centre licence, or a listed exception (article numbers of the Law itself, not of the issuing articles)","ar":"الإبلاغ عن الاختراق لمركز حماية البيانات الشخصية خلال 72 ساعة، ونقل البيانات للخارج يتطلب حماية مكافئة وترخيصاً من المركز أو استثناءً منصوصاً عليه (أرقام مواد القانون نفسه وليس مواد الإصدار)"}],["iso","A.5.34",{"en":"Privacy and protection of personally identifiable information","ar":"الخصوصية وحماية المعلومات الشخصية القابلة للتعريف"}],["csf","GV.OC-03",{"en":"Legal, regulatory and contractual requirements, including privacy obligations, are understood and managed","ar":"فهم وإدارة المتطلبات القانونية والتنظيمية والتعاقدية بما فيها التزامات الخصوصية"}]],
+ q:{"en":"Does the bank meet Egypt's Personal Data Protection Law for customer data processed in Egypt, including a 72-hour breach notice to the Personal Data Protection Centre and a licence or legal basis before personal data is sent to the EU subsidiary or any other country?","ar":"هل يلتزم البنك بقانون حماية البيانات الشخصية المصري لبيانات العملاء المعالجة في مصر، بما في ذلك الإبلاغ خلال 72 ساعة لمركز حماية البيانات الشخصية وترخيص أو أساس قانوني قبل إرسال البيانات الشخصية إلى الشركة التابعة الأوروبية أو أي دولة أخرى؟"},
+ a:{"en":["Request the register of cross-border transfers (including the EU subsidiary and cloud regions) and the licence or exception relied on for each.","Check that the breach procedure names the Personal Data Protection Centre and a 72-hour clock, alongside GDPR and central bank deadlines (see IR-04).","Confirm a data protection officer is appointed and that the security measures in the executive regulations are mapped to current controls."],"ar":["طلب سجل النقل عبر الحدود (بما فيه الشركة الأوروبية ومناطق السحابة) والترخيص أو الاستثناء المعتمد لكل نقل.","التحقق من أن إجراء الاختراق يذكر مركز حماية البيانات الشخصية ومهلة 72 ساعة إلى جانب مهل GDPR والبنك المركزي (راجع IR-04).","التأكد من تعيين مسؤول حماية بيانات ومن مطابقة إجراءات الأمن في اللائحة التنفيذية مع الضوابط الحالية."]},
+ w:{"en":"The bank is headquartered in Cairo, so Egyptian law applies to its customer data before any EU rule does. Missing the 72-hour notice or moving data abroad without authority brings penalties and regulatory exposure.","ar":"مقر البنك في القاهرة، فينطبق القانون المصري على بيانات عملائه قبل أي قاعدة أوروبية، والتأخر في إبلاغ الـ72 ساعة أو نقل البيانات للخارج دون ترخيص يجلب عقوبات وتعرضاً رقابياً."},
+ rj:{"en":"High: legal exposure on every customer record and every transfer to the EU subsidiary. 1–3 months: needs a transfer register and licence check.","ar":"مرتفع: تعرض قانوني على كل سجل عميل وكل نقل إلى الشركة الأوروبية. 1–3 أشهر: يحتاج سجل نقل وفحص التراخيص."}},
+{id:"VS-01",fx:{"en":"Build a vendor register with data shared, criticality and a business owner for each.","ar":"إنشاء سجل موردين يوضح البيانات المشاركة والأهمية ومالك العمل لكل مورد."},d:"vs",r:"H",u:2,o:"vendor",
+ t:{"en":"Know every third party and how critical it is.","ar":"معرفة كل طرف ثالث ومدى أهميته."},
+ s:[["pci","12.8.1",{"en":"List of third-party service providers is maintained","ar":"الاحتفاظ بقائمة مزودي الخدمة"}],["iso","A.5.19",{"en":"Information security in supplier relationships","ar":"أمن المعلومات في علاقات الموردين"}],["csf","GV.SC-04",{"en":"Suppliers are known and prioritized by criticality","ar":"معرفة الموردين وترتيبهم حسب الأهمية"}]],
+ q:{"en":"Is there a current inventory of all third parties that process bank or customer data or support critical services, ranked by criticality?","ar":"هل يوجد حصر محدَّث لجميع الأطراف الثالثة التي تعالج بيانات البنك أو العملاء أو تدعم خدمات حرجة، مرتّبة حسب الأهمية؟"},
+ a:{"en":["Request the vendor register with data types shared and service criticality.","Look for vendors present in payment records or network traffic but missing from the register.","Confirm each vendor has a named business owner."],"ar":["طلب سجل الموردين مع أنواع البيانات المشاركة وأهمية الخدمة.","البحث عن موردين ظاهرين في سجلات المدفوعات أو حركة الشبكة وغير موجودين في السجل.","التأكد من وجود مالك أعمال محدد لكل مورد."]},
+ w:{"en":"Attackers often enter through a supplier. A bank cannot manage risk from vendors it has not identified.","ar":"يدخل المهاجمون غالباً عبر أحد الموردين، ولا يستطيع البنك إدارة مخاطر موردين لم يُحدِّدهم."},
+ rj:{"en":"High: every other vendor control depends on this list. 1–3 months: gathering data from procurement, IT and business units.","ar":"مرتفع: كل ضوابط الموردين تعتمد على هذه القائمة. 1–3 أشهر: جمع البيانات من المشتريات والتقنية ووحدات الأعمال."}},
+{id:"VS-02",fx:{"en":"Make a risk-based security assessment a required approval step before any contract is signed.","ar":"جعل التقييم الأمني حسب المخاطر خطوة موافقة إلزامية قبل توقيع أي عقد."},d:"vs",r:"M",u:3,o:"vendor",
+ t:{"en":"Check a vendor's security before signing.","ar":"فحص أمن المورد قبل التوقيع."},
+ s:[["pci","12.8.3",{"en":"Due diligence before engaging a provider","ar":"العناية الواجبة قبل التعاقد مع المزود"}],["csf","GV.SC-06",{"en":"Planning and due diligence before entering supplier relationships","ar":"التخطيط والعناية الواجبة قبل الدخول في علاقة مع المورد"}],["dora","Art. 28",{"en":"General principles of ICT third-party risk","ar":"المبادئ العامة لمخاطر الأطراف الثالثة"}]],
+ q:{"en":"Is security due diligence performed before onboarding a vendor, proportional to the vendor's criticality?","ar":"هل تُجرى العناية الواجبة الأمنية قبل التعاقد مع المورد بما يتناسب مع أهميته؟"},
+ a:{"en":["Request the due-diligence questionnaire and the scoring method.","Review the evidence collected for the last three new critical vendors (certificates, audit reports, penetration test summaries).","Check that risk acceptance for weak vendors is signed by an executive."],"ar":["طلب استبيان العناية الواجبة وطريقة التقييم.","مراجعة الأدلة المجمّعة لآخر ثلاثة موردين حرجين جدد (الشهادات وتقارير التدقيق وملخصات اختبار الاختراق).","التحقق من أن قبول المخاطر للموردين الضعفاء موقَّع من مسؤول تنفيذي."]},
+ w:{"en":"Checking a vendor before the contract is signed costs far less than discovering its weaknesses after a breach.","ar":"فحص المورد قبل توقيع العقد أقل تكلفة بكثير من اكتشاف ضعفه بعد اختراق."},
+ rj:{"en":"Medium: protects future engagements; current vendors are covered by VS-01, VS-03 and VS-04. 3–6 months: new process.","ar":"متوسط: يحمي التعاقدات المستقبلية، والموردون الحاليون تغطيهم VS-01 وVS-03 وVS-04. 3–6 أشهر: عملية جديدة."}},
+{id:"VS-03",fx:{"en":"Add security, notification-time, audit and exit clauses, starting with the most critical vendors.","ar":"إضافة بنود الأمن ومهلة الإبلاغ والتدقيق وإنهاء التعاقد بدءاً بالموردين الأكثر أهمية."},d:"vs",r:"H",u:2,o:"vendor",
+ t:{"en":"If it is not in the contract, you cannot enforce it.","ar":"ما ليس في العقد لا يمكن فرضه."},
+ s:[["iso","A.5.20",{"en":"Addressing information security within supplier agreements","ar":"تضمين أمن المعلومات في اتفاقيات الموردين"}],["pci","12.8.2",{"en":"Written agreements, with providers acknowledging their security responsibility","ar":"اتفاقيات مكتوبة مع إقرار المزودين بمسؤوليتهم الأمنية"}],["swift","2.8",{"en":"Outsourced critical activity protection","ar":"حماية الأنشطة الحرجة المُسندة لجهات خارجية"}],["csf","GV.SC-05",{"en":"Supply-chain security requirements are integrated into contracts","ar":"دمج متطلبات أمن سلسلة التوريد في العقود"}],["dora","Art. 30",{"en":"Key contractual provisions","ar":"البنود التعاقدية الأساسية"}]],
+ q:{"en":"Do contracts require security controls, incident notification times, audit rights, and return or deletion of data at exit?","ar":"هل تفرض العقود ضوابط أمنية ومواعيد للإبلاغ عن الحوادث وحقوق التدقيق وإعادة البيانات أو حذفها عند انتهاء التعاقد؟"},
+ a:{"en":["Review contract clauses for the three most critical vendors.","Check that breach notification time is stated in hours or days and fits the bank's own deadlines.","Confirm service providers acknowledge their PCI responsibilities in writing."],"ar":["مراجعة بنود العقود لأهم ثلاثة موردين حرجين.","التحقق من تحديد مدة الإبلاغ عن الاختراق بالساعات أو الأيام وانسجامها مع مواعيد البنك.","التأكد من إقرار مزودي الخدمة كتابياً بمسؤولياتهم وفق PCI."]},
+ w:{"en":"Contract language is what the bank can enforce after an incident. Gaps there cannot be closed later.","ar":"صياغة العقد هي ما يستطيع البنك فرضه بعد الحادث، ولا يمكن سد ثغراتها لاحقاً."},
+ rj:{"en":"High: missing clauses block notification and audit during an incident. 1–3 months: contract amendments need negotiation.","ar":"مرتفع: غياب البنود يعطّل الإبلاغ والتدقيق وقت الحادث. 1–3 أشهر: تعديل العقود يحتاج تفاوضاً."}},
+{id:"VS-04",fx:{"en":"Set an annual review calendar, collect current attestations, and escalate expired or failed ones.","ar":"وضع جدول مراجعة سنوي وجمع الإقرارات الحالية وتصعيد المنتهية أو غير المستوفاة."},d:"vs",r:"M",u:3,o:"vendor",
+ t:{"en":"Re-check vendors every year.","ar":"إعادة فحص الموردين سنوياً."},
+ s:[["pci","12.8.4",{"en":"Providers' PCI DSS status monitored at least every 12 months","ar":"مراقبة حالة امتثال المزودين كل 12 شهراً على الأقل"}],["iso","A.5.22",{"en":"Monitoring, review and change management of supplier services","ar":"مراقبة خدمات الموردين ومراجعتها وإدارة تغييرها"}],["csf","GV.SC-07",{"en":"Supplier risks are understood, recorded, assessed and monitored","ar":"فهم مخاطر الموردين وتسجيلها وتقييمها ومراقبتها"}]],
+ q:{"en":"Is vendor security performance monitored at least annually through attestations, audit reports or assessments?","ar":"هل يُراقَب أداء الموردين الأمني سنوياً على الأقل عبر الإقرارات أو تقارير التدقيق أو التقييمات؟"},
+ a:{"en":["Request current PCI Attestations of Compliance or ISO certificates for in-scope vendors.","Check expiry dates and that the certified scope matches the services used.","Review how findings or lapses are escalated and followed up."],"ar":["طلب شهادات الامتثال (AOC) الحالية لـ PCI أو شهادات ISO للموردين ضمن النطاق.","التحقق من تواريخ الانتهاء ومن مطابقة النطاق المعتمد للخدمات المستخدمة.","مراجعة كيفية تصعيد الملاحظات أو حالات التقصير ومتابعتها."]},
+ w:{"en":"A vendor that was secure at signing may not be a year later. Ongoing monitoring catches the drift.","ar":"المورد الآمن عند التوقيع قد لا يبقى كذلك بعد عام، والمراقبة المستمرة تكشف هذا التراجع."},
+ rj:{"en":"Medium: detects drift over time. 3–6 months: can be phased by vendor criticality.","ar":"متوسط: يكشف التراجع مع الوقت. 3–6 أشهر: يمكن تنفيذه على مراحل حسب الأهمية."}},
+{id:"VS-05",fx:{"en":"Document the responsibility matrix, close public or open resources, and enable continuous posture checks.","ar":"توثيق مصفوفة المسؤوليات وإغلاق الموارد المكشوفة وتفعيل الفحص المستمر للإعدادات."},d:"vs",r:"H",u:2,o:"itops",
+ t:{"en":"The cloud provider does not secure everything for you.","ar":"مزود السحابة لا يؤمّن كل شيء نيابةً عنك."},
+ s:[["iso","A.5.23",{"en":"Information security for use of cloud services","ar":"أمن المعلومات لاستخدام الخدمات السحابية"}],["pci","12.8.5",{"en":"Record of which requirements each provider, the entity, or both manage","ar":"توثيق المتطلبات التي يديرها المزود أو المؤسسة أو كلاهما"}],["csf","GV.SC-07",{"en":"Supplier risks are understood, recorded, assessed and monitored","ar":"فهم مخاطر الموردين وتسجيلها وتقييمها ومراقبتها"}]],
+ q:{"en":"For cloud services, is the shared-responsibility split documented and are cloud configurations continuously checked?","ar":"بالنسبة للخدمات السحابية، هل وُثِّق تقاسم المسؤوليات وهل تُفحص الإعدادات السحابية باستمرار؟"},
+ a:{"en":["Request the shared-responsibility matrix for each major cloud provider in use.","Review a cloud posture report for public storage, open ports and unused privileged roles.","Confirm cloud logs flow to the central monitoring platform."],"ar":["طلب مصفوفة المسؤوليات المشتركة لكل مزوّد سحابي رئيسي مستخدَم.","مراجعة تقرير الوضع الأمني السحابي بحثاً عن تخزين عام ومنافذ مفتوحة وأدوار امتيازات غير مستخدمة.","التأكد من تدفق سجلات السحابة إلى منصة المراقبة المركزية."]},
+ w:{"en":"Moving to the cloud does not move the responsibility. Misconfiguration is a leading cause of cloud data exposure.","ar":"الانتقال إلى السحابة لا ينقل المسؤولية، وسوء الإعداد من الأسباب الرئيسية لانكشاف البيانات السحابية."},
+ rj:{"en":"High: a single misconfiguration can expose data publicly. 1–3 months: matrix plus posture tooling (close public storage immediately if found).","ar":"مرتفع: خطأ إعداد واحد قد يكشف البيانات للعموم. 1–3 أشهر: المصفوفة وأدوات الفحص (مع إغلاق أي تخزين عام فوراً)."}},
+{id:"GV-01",fx:{"en":"Draft or update the policies, obtain management approval, publish them, and collect acknowledgements.","ar":"صياغة السياسات أو تحديثها واعتمادها من الإدارة ونشرها وجمع إقرارات الاطلاع."},d:"gv",r:"M",u:3,o:"ciso",
+ t:{"en":"Written, approved, current rules that staff know.","ar":"قواعد مكتوبة معتمدة وحديثة يعرفها الموظفون."},
+ s:[["iso","A.5.1",{"en":"Policies for information security","ar":"سياسات أمن المعلومات"}],["pci","12.1.1 · 12.1.2",{"en":"Security policy established and shared; reviewed at least every 12 months","ar":"وضع سياسة الأمن ونشرها ومراجعتها كل 12 شهراً على الأقل"}],["csf","GV.PO-01",{"en":"Cybersecurity risk policy is established, communicated and enforced","ar":"وضع سياسة مخاطر الأمن السيبراني وتبليغها وإنفاذها"}]],
+ q:{"en":"Is there an approved set of information security policies that is reviewed at least annually and communicated to all staff?","ar":"هل توجد منظومة سياسات لأمن المعلومات معتمدة وتُراجَع سنوياً على الأقل وتُبلَّغ لجميع الموظفين؟"},
+ a:{"en":["Request the policy list with owners, approval dates and last review dates.","Check for staff acknowledgement records.","Confirm the policies map to the standards the bank says it follows."],"ar":["طلب قائمة السياسات مع مالكيها وتواريخ اعتمادها وآخر مراجعة.","التحقق من سجلات إقرار الموظفين بالاطلاع.","التأكد من توافق السياسات مع المعايير التي يعلن البنك اتباعها."]},
+ w:{"en":"Policies set the rules that every control, audit and disciplinary action relies on.","ar":"السياسات تضع القواعد التي يستند إليها كل ضابط وتدقيق وإجراء تأديبي."},
+ rj:{"en":"Medium: foundational but indirect effect on attacks. 3–6 months: drafting, approval and communication.","ar":"متوسط: أساسي لكن أثره غير مباشر. 3–6 أشهر: الصياغة والاعتماد والتبليغ."}},
+{id:"GV-02",fx:{"en":"Run a risk assessment, record owners and treatment decisions, and schedule the next review.","ar":"إجراء تقييم مخاطر وتوثيق المالكين وقرارات المعالجة وجدولة المراجعة التالية."},d:"gv",r:"H",u:2,o:"ciso",
+ t:{"en":"Spend security effort where the risk is highest.","ar":"توجيه الجهد الأمني حيث الخطر أعلى."},
+ s:[["iso","cl. 6.1.2 · 6.1.3 · 8.2",{"en":"Risk assessment and treatment process; assessment performed at planned intervals","ar":"عملية تقييم المخاطر ومعالجتها وإجراء التقييم على فترات مخططة"}],["swift","7.4A",{"en":"Scenario-based risk assessment (advisory)","ar":"تقييم المخاطر القائم على السيناريوهات (استشاري)"}],["csf","ID.RA-05",{"en":"Threats, vulnerabilities, likelihoods and impacts are used to determine risk","ar":"استخدام التهديدات والثغرات والاحتمالات والآثار لتحديد المخاطر"}]],
+ q:{"en":"Is an organization-wide information security risk assessment performed at planned intervals and after significant changes, with documented risk owners, treatment decisions and follow-up?","ar":"هل يُجرى تقييم شامل لمخاطر أمن المعلومات على فترات مخططة وبعد التغييرات الجوهرية مع توثيق مالكي المخاطر وقرارات المعالجة والمتابعة؟"},
+ a:{"en":["Request the latest risk assessment methodology and the risk register.","Pick three high risks and trace owners, treatment decisions and deadlines.","Check that risk acceptance is approved at the right management level."],"ar":["طلب منهجية تقييم المخاطر الأخيرة وسجل المخاطر.","اختيار ثلاث مخاطر عالية وتتبع المالكين وقرارات المعالجة والمواعيد.","التحقق من اعتماد قبول المخاطر من المستوى الإداري المناسب."]},
+ w:{"en":"Risk assessment decides where a limited security budget goes first.","ar":"تقييم المخاطر هو ما يحدد وجهة الميزانية الأمنية المحدودة أولاً."},
+ rj:{"en":"High: without it priorities and risk acceptance are unmanaged. 1–3 months: assessment workshops and register.","ar":"مرتفع: دونه تبقى الأولويات وقبول المخاطر بلا إدارة. 1–3 أشهر: ورش التقييم وسجل المخاطر."}},
+{id:"GV-03",fx:{"en":"Launch training at hire and yearly, add role-based modules and phishing simulations, and track completion.","ar":"إطلاق تدريب عند التعيين وسنوياً مع وحدات حسب الدور ومحاكاة تصيّد وتتبع الإكمال."},d:"gv",r:"M",u:3,o:"hr",
+ t:{"en":"Staff can spot and report an attack.","ar":"الموظفون يتعرفون على الهجوم ويبلغون عنه."},
+ s:[["pci","12.6.1 · 12.6.3",{"en":"Formal awareness program; training at hire and at least every 12 months","ar":"برنامج توعية رسمي وتدريب عند التعيين وكل 12 شهراً على الأقل"}],["iso","A.6.3",{"en":"Information security awareness, education and training","ar":"التوعية والتعليم والتدريب على أمن المعلومات"}],["swift","7.2",{"en":"Security training and awareness","ar":"التدريب والتوعية الأمنية"}],["csf","PR.AT-01",{"en":"Personnel are given awareness and training","ar":"توعية العاملين وتدريبهم"}]],
+ q:{"en":"Do all staff receive security awareness training at hire and at least annually, with role-based training and phishing simulations for high-risk roles?","ar":"هل يتلقى جميع الموظفين تدريباً على التوعية الأمنية عند التعيين وسنوياً على الأقل مع تدريب حسب الدور ومحاكاة تصيّد للأدوار عالية الخطر؟"},
+ a:{"en":["Request the training calendar and completion rates.","Review phishing simulation results and the follow-up for repeat clickers.","Check for special training for payment operators, administrators and developers."],"ar":["طلب جدول التدريب ونسب الإكمال.","مراجعة نتائج محاكاة التصيّد والمتابعة مع من يكررون النقر.","التحقق من وجود تدريب خاص لمشغّلي المدفوعات والمسؤولين والمطورين."]},
+ w:{"en":"Many attacks start by deceiving a person. Trained staff recognize and report them early.","ar":"تبدأ هجمات كثيرة بخداع شخص، والموظف المدرّب يتعرف عليها ويبلغ مبكراً."},
+ rj:{"en":"Medium: lowers likelihood but relies on technical controls too. 3–6 months: a full training cycle.","ar":"متوسط: يقلل الاحتمال لكنه يعتمد أيضاً على الضوابط التقنية. 3–6 أشهر: دورة تدريب كاملة."}},
+{id:"GV-04",fx:{"en":"Assign security roles in writing, name the accountable executive, and schedule regular security reporting to senior management.","ar":"تحديد أدوار الأمن كتابياً وتسمية المسؤول التنفيذي المساءل وجدولة تقارير أمنية دورية للإدارة العليا."},d:"gv",r:"M",u:3,o:"ciso",
+ t:{"en":"Someone senior owns security, and everyone knows their part.","ar":"مسؤول كبير يملك الأمن والجميع يعرف دوره."},
+ s:[["iso","cl. 5.3 · A.5.2",{"en":"Organizational roles, responsibilities and authorities; information security roles and responsibilities","ar":"الأدوار والمسؤوليات والصلاحيات التنظيمية وأدوار ومسؤوليات أمن المعلومات"}],["pci","12.1.3 · 12.1.4",{"en":"Security roles defined for all personnel who acknowledge them; responsibility formally assigned to a CISO or executive","ar":"تحديد أدوار الأمن لجميع العاملين مع إقرارهم بها، وإسناد المسؤولية رسمياً لمدير أمن معلومات أو مسؤول تنفيذي"}],["csf","GV.RR-02",{"en":"Roles, responsibilities and authorities for cybersecurity risk management are established, communicated, understood and enforced","ar":"وضع أدوار ومسؤوليات وصلاحيات إدارة مخاطر الأمن السيبراني وتبليغها وفهمها وإنفاذها"}],["dora","Art. 5",{"en":"Governance and organisation: the management body defines, approves and oversees ICT risk management","ar":"الحوكمة والتنظيم: الجهاز الإداري يحدد إدارة مخاطر تقنية المعلومات ويعتمدها ويشرف عليها"}]],
+ q:{"en":"Is responsibility for information security formally assigned to a named executive, with defined roles for all staff and regular reporting on security risk to senior management or the board?","ar":"هل أُسندت مسؤولية أمن المعلومات رسمياً إلى مسؤول تنفيذي محدد مع أدوار معرّفة لجميع العاملين وتقارير دورية عن مخاطر الأمن للإدارة العليا أو مجلس الإدارة؟"},
+ a:{"en":["Request the organization chart and role descriptions for the CISO, security team and system owners.","Review the last two security reports to senior management or the board for risk and gap content.","Check that the EU subsidiary's management body approves and oversees its ICT risk framework."],"ar":["طلب الهيكل التنظيمي والأوصاف الوظيفية لمدير أمن المعلومات وفريق الأمن ومالكي الأنظمة.","مراجعة آخر تقريرين أمنيين للإدارة العليا أو مجلس الإدارة من حيث المخاطر والثغرات.","التحقق من أن الجهاز الإداري للشركة الأوروبية يعتمد إطار مخاطر تقنية المعلومات ويشرف عليه."]},
+ w:{"en":"Controls fail when nobody is accountable. Named ownership and management reporting turn security from an IT task into a business decision.","ar":"تفشل الضوابط عندما لا يتحمل أحد المسؤولية، والملكية المحددة والتقارير الإدارية تحوّل الأمن من مهمة تقنية إلى قرار عمل."},
+ rj:{"en":"Medium: foundational but with an indirect effect on attacks. 3–6 months: appointments and a reporting cycle.","ar":"متوسط: أساسي لكن أثره غير مباشر في الهجمات. 3–6 أشهر: التعيينات ودورة التقارير."}}
+];
+
+/* ---------- UI text ---------- */
+var UI={
+ en:{proj:"Cybersecurity Audit Checklist Project",title:"Banking Cyber Audit Checklist",
+  sub:"Audit checklist for a fictional international bank, headquartered in Cairo with an EU subsidiary, that issues payment cards, connects to SWIFT, uses cloud services and offers online banking.",
+  tabCheck:"Checklist",tabGaps:"Prioritized gaps",items:"items",confirmed:"confirmed",gaps:"gaps",notAssessed:"not assessed",
+  allDomains:"All domains",allRisk:"All risk levels",riskOpt:{H:"High risk",M:"Medium risk",L:"Low risk"},
+  search:"Search items, controls or IDs",hideDone:"Hide confirmed items",expand:"Expand all",collapse:"Collapse all",
+  ok:"Confirmed",gap:"Gap",status:"Status",show:"Show details",hide:"Hide details",
+  actions:"Verification action items",fix:"Remediation if gap",why:"Why it matters",stds:"Standards and controls",owner:"Responsible stakeholder",
+  note:"Client response and notes",notePh:"Record what the client said or showed.",openSrc:"Open source document",
+  none:"No items match these filters.",
+  ratingHint:"Ratings assume the control is missing. Adjust them after the client answers, and tick each action item the client proves.",
+  gapTitle:"Prioritized gaps",gapSub:"Unresolved items ranked by urgency, then by risk. Use this list as the remediation roadmap.",
+  gapEmpty:"No gaps recorded yet. Mark items as Gap during the session and they appear here.",
+  reset:"Reset all answers",confirmReset:"Confirm reset",cancel:"Cancel",
+  copy:"Copy as text",copied:"Copied",copyFail:"Copy was blocked. Select the text below and copy it.",
+  outstanding:"Outstanding actions",riskLbl:"Risk",urgLbl:"Urgency",ownerLbl:"Owner",noteLbl:"Client note",
+  foot1:"Risk: High = possible direct impact on payment or card data, privileged access, or critical banking services; Medium = supporting control or process; Low = limited impact. Urgency: Immediate = start now (days); then 1–2 weeks, 1–3 months, 3–6 months, based on risk and effort.",
+  foot2:"Scope: PCI DSS v4.0.1 applies to the cardholder data environment and connected systems; SWIFT CSCF v2026 to the SWIFT environment; GDPR and DORA to the EU subsidiary within their scope tests; Egypt's Personal Data Protection Law No. 151 of 2020 to customer data processed in Egypt. NIST publications are guidance. Standard summaries are in our own words; the official text governs.",
+  fbar:"Progress",rj:"Why this rating",print:"Print / save as PDF",csv:"Download CSV",rank:"#",item:"Item",summaryT:"Priority summary",open:"Still not assessed (not yet part of the gap list)",allDone:"All action items verified",date:"Report date",kindL:"Type",findL:"How to find it",client:"Client: fictional international bank"},
+ ar:{proj:"مشروع قائمة تدقيق الأمن السيبراني",title:"قائمة تدقيق الأمن السيبراني للبنوك",
+  sub:"قائمة تدقيق لبنك دولي افتراضي مقره القاهرة وله شركة تابعة في الاتحاد الأوروبي، يصدر بطاقات الدفع ويتصل بشبكة سويفت ويستخدم الخدمات السحابية ويقدم الخدمات المصرفية عبر الإنترنت.",
+  tabCheck:"قائمة التدقيق",tabGaps:"الثغرات حسب الأولوية",items:"بنداً",confirmed:"مؤكَّد",gaps:"ثغرات",notAssessed:"لم يُقيَّم",
+  allDomains:"جميع المجالات",allRisk:"جميع مستويات المخاطر",riskOpt:{H:"مخاطر مرتفعة",M:"مخاطر متوسطة",L:"مخاطر منخفضة"},
+  search:"ابحث في البنود أو الضوابط أو الرموز",hideDone:"إخفاء البنود المؤكَّدة",expand:"توسيع الكل",collapse:"طي الكل",
+  ok:"مؤكَّد",gap:"ثغرة",status:"الحالة",show:"عرض التفاصيل",hide:"إخفاء التفاصيل",
+  actions:"إجراءات التحقق",fix:"المعالجة عند وجود ثغرة",why:"لماذا هو مهم",stds:"المعايير والضوابط",owner:"الجهة المسؤولة",
+  note:"رد العميل والملاحظات",notePh:"سجّل ما قاله العميل أو عرضه.",openSrc:"فتح وثيقة المصدر",
+  none:"لا توجد بنود تطابق هذه الفلاتر.",
+  ratingHint:"التقييمات تفترض غياب الضابط. عدّلها بعد إجابة العميل، وأشّر على كل إجراء يثبته العميل.",
+  gapTitle:"الثغرات حسب الأولوية",gapSub:"البنود غير المعالجة مرتبة حسب الإلحاح ثم المخاطر. استخدم هذه القائمة كخارطة طريق للمعالجة.",
+  gapEmpty:"لم تُسجَّل ثغرات بعد. علّم البنود كثغرة أثناء الجلسة لتظهر هنا.",
+  reset:"مسح جميع الإجابات",confirmReset:"تأكيد المسح",cancel:"إلغاء",
+  copy:"نسخ كنص",copied:"تم النسخ",copyFail:"تعذّر النسخ. حدّد النص أدناه وانسخه.",
+  outstanding:"الإجراءات المتبقية",riskLbl:"المخاطر",urgLbl:"الإلحاح",ownerLbl:"المسؤول",noteLbl:"ملاحظة العميل",
+  foot1:"المخاطر: مرتفع = احتمال تأثير مباشر على المدفوعات أو بيانات البطاقات أو الصلاحيات المميزة أو الخدمات الحرجة؛ متوسط = ضابط أو عملية داعمة؛ منخفض = أثر محدود. الإلحاح: فوري = البدء الآن (خلال أيام)، ثم 1–2 أسبوع و1–3 أشهر و3–6 أشهر حسب المخاطر والجهد.",
+  foot2:"النطاق: ينطبق PCI DSS 4.0.1 على بيئة بيانات حاملي البطاقات والأنظمة المتصلة بها، وSWIFT CSCF v2026 على بيئة سويفت، وGDPR وDORA على الشركة التابعة في الاتحاد الأوروبي ضمن شروط نطاقهما، وقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020 على بيانات العملاء المعالجة في مصر. منشورات NIST إرشادية. ملخصات المعايير بصياغتنا والنص الرسمي هو المرجع.",
+  fbar:"التقدم",rj:"سبب هذا التقييم",print:"طباعة / حفظ PDF",csv:"تنزيل CSV",rank:"#",item:"البند",summaryT:"ملخص الأولويات",open:"لم تُقيَّم بعد (ليست ضمن قائمة الثغرات)",allDone:"تم التحقق من جميع الإجراءات",date:"تاريخ التقرير",kindL:"النوع",findL:"كيف تجده",client:"العميل: بنك دولي افتراضي"}
+};
+
+/* ---------- State ---------- */
+var KEY="banking-cyber-audit-v2";
+var S={lang:"en",view:"checklist",status:{},notes:{},done:{},rate:{},hideDone:false,domain:"all",risk:"all",q:"",
+  open:{},refOpen:{},allOpen:false,confirmReset:false,showText:false,copied:false};
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){var o=JSON.parse(raw);
+      if(o.lang==="ar"||o.lang==="en")S.lang=o.lang;
+      ["status","notes","done","rate"].forEach(function(k){if(o[k]&&typeof o[k]==="object")S[k]=o[k];});
+      S.hideDone=!!o.hideDone;}
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({lang:S.lang,status:S.status,notes:S.notes,done:S.done,rate:S.rate,hideDone:S.hideDone}));}catch(e){}
+}
+function t(k){return UI[S.lang][k];}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function byId(id){for(var i=0;i<ITEMS.length;i++){if(ITEMS[i].id===id)return ITEMS[i];}return null;}
+function stOf(id){return S.status[id]||"open";}
+function counts(){
+  var c={total:ITEMS.length,ok:0,gap:0,open:0};
+  ITEMS.forEach(function(it){c[stOf(it.id)]++;});
+  return c;
+}
+
+function riskOf(it){var o=S.rate[it.id];return o&&o.r?o.r:it.r;}
+function urgOf(it){var o=S.rate[it.id];return o&&o.u!==undefined?o.u:it.u;}
+function isDone(it,i){return !!S.done[it.id+"|"+i];}
+function pending(it){return it.a[S.lang].filter(function(x,i){return !isDone(it,i);});}
+
+/* ---------- Rendering ---------- */
+var elApp=document.getElementById("app"),elTop=document.getElementById("top"),elList=document.getElementById("list"),elFoot=document.getElementById("foot");
+
+function riskPill(it){var r=riskOf(it);return '<span class="pill risk-'+r+'">'+esc(t("riskLbl"))+': '+esc(RISK[r][S.lang])+'</span>';}
+function urgPill(it){return '<span class="pill urg">'+esc(URG[urgOf(it)][S.lang])+'</span>';}
+function rateControls(it){
+  var h='<div class="rate"><select data-rate="r" data-id="'+it.id+'" aria-label="'+esc(t("riskLbl"))+'">';
+  ["H","M","L"].forEach(function(r){h+='<option value="'+r+'"'+(riskOf(it)===r?' selected':'')+'>'+esc(t("riskLbl")+": "+RISK[r][S.lang])+'</option>';});
+  h+='</select><select data-rate="u" data-id="'+it.id+'" aria-label="'+esc(t("urgLbl"))+'">';
+  URG.forEach(function(u,i){h+='<option value="'+i+'"'+(urgOf(it)===i?' selected':'')+'>'+esc(t("urgLbl")+": "+u[S.lang])+'</option>';});
+  return h+'</select></div>';
+}
+function stdText(s){return REG[s[0]].short+(s[1]?" "+s[1]:"");}
+
+function gapsList(){
+  return ITEMS.filter(function(it){return stOf(it.id)==="gap";}).sort(function(a,b){
+    if(urgOf(a)!==urgOf(b))return urgOf(a)-urgOf(b);
+    if(RRANK[riskOf(a)]!==RRANK[riskOf(b)])return RRANK[riskOf(a)]-RRANK[riskOf(b)];
+    return a.id<b.id?-1:1;
+  });
+}
+
+function renderTop(){
+  var c=counts(),g=c.gap,pOk=c.ok/c.total*100,pGap=c.gap/c.total*100;
+  var h='';
+  h+='<header class="mast"><div class="mast-text"><p class="eyebrow">BINF 711 · '+esc(t("proj"))+'</p><h1>'+esc(t("title"))+'</h1><p class="sub">'+esc(t("sub"))+'</p></div>';
+  h+='<div class="lang" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="en" aria-pressed="'+(S.lang==="en")+'">English</button><button type="button" data-act="lang" data-v="ar" aria-pressed="'+(S.lang==="ar")+'">العربية</button></div></header>';
+  h+='<nav class="tabs" aria-label="Views"><a href="#checklist"'+(S.view==="checklist"?' aria-current="page"':'')+'>'+esc(t("tabCheck"))+'</a>';
+  h+='<a href="#gaps"'+(S.view==="gaps"?' aria-current="page"':'')+'>'+esc(t("tabGaps"))+' <span class="count'+(g?'':' zero')+'">'+g+'</span></a></nav>';
+  h+='<div class="summary"><div class="stats"><span><b>'+c.total+'</b> '+esc(t("items"))+'</span><span class="s-ok"><b>'+c.ok+'</b> '+esc(t("confirmed"))+'</span><span class="s-gap"><b>'+c.gap+'</b> '+esc(t("gaps"))+'</span><span><b>'+c.open+'</b> '+esc(t("notAssessed"))+'</span></div>';
+  h+='<div class="bar" role="img" aria-label="'+esc(t("fbar"))+': '+c.ok+' / '+c.gap+' / '+c.open+'"><i class="b-ok" style="width:'+pOk+'%"></i><i class="b-gap" style="width:'+pGap+'%"></i></div>';
+  if(S.view==="checklist")h+='<p class="hint">'+esc(t("ratingHint"))+'</p>';
+  h+='</div>';
+  if(S.view==="checklist"){
+    h+='<div class="filters"><div class="dchips" role="group" aria-label="'+esc(t("allDomains"))+'">';
+    h+='<button type="button" class="dchip" data-act="domain" data-v="all" aria-pressed="'+(S.domain==="all")+'"><span>'+esc(t("allDomains"))+'</span><small>'+c.ok+'/'+c.total+'</small></button>';
+    DORDER.forEach(function(d){
+      var tot=0,ok=0;ITEMS.forEach(function(it){if(it.d===d){tot++;if(stOf(it.id)==="ok")ok++;}});
+      h+='<button type="button" class="dchip" data-act="domain" data-v="'+d+'" aria-pressed="'+(S.domain===d)+'"><span>'+esc(DOMS[d][S.lang])+'</span><small>'+ok+'/'+tot+'</small></button>';
+    });
+    h+='</div><div class="frow"><input type="search" id="q" data-f="q" value="'+esc(S.q)+'" placeholder="'+esc(t("search"))+'" aria-label="'+esc(t("search"))+'">';
+    h+='<select id="risk" data-f="risk" aria-label="'+esc(t("riskLbl"))+'"><option value="all">'+esc(t("allRisk"))+'</option>';
+    ["H","M","L"].forEach(function(r){h+='<option value="'+r+'"'+(S.risk===r?' selected':'')+'>'+esc(t("riskOpt")[r])+'</option>';});
+    h+='</select><label class="check"><input type="checkbox" id="hideDone" data-f="hideDone"'+(S.hideDone?' checked':'')+'> '+esc(t("hideDone"))+'</label>';
+    h+='<button type="button" class="btn" data-act="expandAll">'+esc(S.allOpen?t("collapse"):t("expand"))+'</button></div></div>';
+  }
+  elTop.innerHTML=h;
+}
+
+function matches(it){
+  if(S.domain!=="all"&&it.d!==S.domain)return false;
+  if(S.risk!=="all"&&riskOf(it)!==S.risk)return false;
+  if(S.hideDone&&stOf(it.id)==="ok")return false;
+  if(S.q){
+    var hay=(it.id+" "+it.q.en+" "+it.q.ar+" "+DOMS[it.d].en+" "+DOMS[it.d].ar+" "+it.s.map(function(s){return stdText(s)+" "+s[2].en+" "+s[2].ar;}).join(" ")).toLowerCase();
+    if(hay.indexOf(S.q.toLowerCase())<0)return false;
+  }
+  return true;
+}
+
+function renderItem(it){
+  var st=stOf(it.id),open=!!S.open[it.id],lg=S.lang;
+  var h='<article class="item st-'+st+'" id="item-'+it.id+'">';
+  h+='<div class="item-top"><div class="item-id"><span class="code">'+it.id+'</span><span class="dom">'+esc(DOMS[it.d][lg])+'</span></div><div class="tags">'+riskPill(it)+urgPill(it)+'</div></div>';
+  h+='<h3 class="q">'+esc(it.q[lg])+'</h3><p class="tldr"><b>TL;DR:</b> '+esc(it.t[lg])+'</p>';
+  h+='<div class="item-bar"><div class="seg" role="group" aria-label="'+esc(t("status"))+'">';
+  h+='<button type="button" class="ok" data-act="status" data-id="'+it.id+'" data-v="ok" aria-pressed="'+(st==="ok")+'">'+esc(t("ok"))+'</button>';
+  h+='<button type="button" class="gap" data-act="status" data-id="'+it.id+'" data-v="gap" aria-pressed="'+(st==="gap")+'">'+esc(t("gap"))+'</button></div>';
+  h+='<button type="button" class="link" data-act="toggle" data-id="'+it.id+'" aria-expanded="'+open+'" aria-controls="d-'+it.id+'">'+esc(open?t("hide"):t("show"))+'</button></div>';
+  h+='<div class="detail" id="d-'+it.id+'"'+(open?'':' hidden')+'>';
+  h+='<div class="cols"><section><h4>'+esc(t("actions"))+'</h4><ul class="acts">'+it.a[lg].map(function(x,i){return '<li><label><input type="checkbox" data-done="'+it.id+'|'+i+'"'+(isDone(it,i)?' checked':'')+'><span>'+esc(x)+'</span></label></li>';}).join('')+'</ul><h4 style="margin-top:14px">'+esc(t("fix"))+'</h4><p>'+esc(it.fx[lg])+'</p></section>';
+  h+='<section><h4>'+esc(t("why"))+'</h4><p>'+esc(it.w[lg])+'</p><h4>'+esc(t("owner"))+'</h4><p>'+esc(OWNERS[it.o][lg])+'</p><h4>'+esc(t("rj"))+'</h4><p>'+esc(it.rj[lg])+'</p>'+rateControls(it)+'</section></div>';
+  h+='<section><h4>'+esc(t("stds"))+'</h4><div class="chips">';
+  it.s.forEach(function(s,i){
+    var key=it.id+"|"+i;
+    h+='<button type="button" class="chip" data-act="ref" data-key="'+key+'" aria-expanded="'+(!!S.refOpen[key])+'" title="'+esc(s[2][lg])+'"><b>'+esc(REG[s[0]].short)+'</b>'+esc(s[1])+'</button>';
+  });
+  h+='</div>';
+  it.s.forEach(function(s,i){
+    var key=it.id+"|"+i;
+    if(!S.refOpen[key])return;
+    var r=REG[s[0]];
+    h+='<div class="refcard"><div class="refname">'+esc(r.name)+'</div>';
+    h+='<div class="reftitle">'+esc(s[1])+'</div><div><b>'+esc(s[2][lg])+'</b></div>';
+    h+='<div>'+esc(r.note[lg])+'</div><div>'+esc(t("kindL")+": "+r.kind[lg])+'</div><div>'+esc(t("findL")+": "+r.find[lg])+'</div><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(t("openSrc"))+'</a></div>';
+  });
+  h+='</section>';
+  h+='<section><h4><label for="note-'+it.id+'">'+esc(t("note"))+'</label></h4><textarea id="note-'+it.id+'" data-note="'+it.id+'" rows="2" placeholder="'+esc(t("notePh"))+'">'+esc(S.notes[it.id]||"")+'</textarea></section>';
+  h+='</div></article>';
+  return h;
+}
+
+function renderChecklist(){
+  var h='',any=false;
+  DORDER.forEach(function(d){
+    var rows=ITEMS.filter(function(it){return it.d===d&&matches(it);});
+    if(!rows.length)return;
+    any=true;
+    var tot=ITEMS.filter(function(it){return it.d===d;}).length;
+    h+='<section class="group"><div class="group-h"><h2>'+esc(DOMS[d][S.lang])+'</h2><span>'+rows.length+' / '+tot+'</span></div><div class="list">'+rows.map(renderItem).join('')+'</div></section>';
+  });
+  if(!any)h='<div class="group"><div class="empty">'+esc(t("none"))+'</div></div>';
+  return h;
+}
+
+function gapText(){
+  var lg=S.lang,lines=[t("gapTitle")+" — "+t("title"),""];
+  gapsList().forEach(function(it,i){
+    lines.push((i+1)+". ["+URG[urgOf(it)][lg]+" | "+t("riskLbl")+": "+RISK[riskOf(it)][lg]+"] "+it.id+" — "+it.q[lg]);
+    lines.push("   "+t("ownerLbl")+": "+OWNERS[it.o][lg]);
+    lines.push("   "+t("fix")+": "+it.fx[lg]);
+    lines.push("   "+t("outstanding")+":");
+    pending(it).forEach(function(a){lines.push("   - "+a);});
+    if(S.notes[it.id])lines.push("   "+t("noteLbl")+": "+S.notes[it.id]);
+    lines.push("   "+t("stds")+": "+it.s.map(stdText).join("; "));
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+function csvText(){
+  var lg=S.lang;
+  function c(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+  var rows=[[t("rank"),t("item"),t("urgLbl"),t("riskLbl"),t("ownerLbl"),t("fix"),t("outstanding"),t("stds"),t("noteLbl")]];
+  gapsList().forEach(function(it,i){rows.push([i+1,it.id+" "+it.q[lg],URG[urgOf(it)][lg],RISK[riskOf(it)][lg],OWNERS[it.o][lg],it.fx[lg],pending(it).join(" | "),it.s.map(stdText).join("; "),S.notes[it.id]||""]);});
+  return "\ufeff"+rows.map(function(r){return r.map(c).join(",");}).join("\r\n");
+}
+function downloadCsv(){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csvText()],{type:"text/csv;charset=utf-8"}));
+  a.download="prioritized-security-gaps.csv";
+  document.body.appendChild(a);a.click();a.remove();
+}
+
+function renderGaps(){
+  var rows=gapsList(),lg=S.lang;
+  var h='<section class="gap-h"><h2>'+esc(t("gapTitle"))+'</h2><p class="sub">'+esc(t("gapSub"))+'</p><p class="hint">'+esc(t("client")+" · "+t("date")+": "+new Date().toLocaleDateString(lg==="ar"?"ar-EG":"en-GB"))+'</p>';
+  h+='<div class="gap-actions">';
+  if(rows.length)h+='<button type="button" class="btn primary" data-act="print">'+esc(t("print"))+'</button><button type="button" class="btn" data-act="csv">'+esc(t("csv"))+'</button><button type="button" class="btn" data-act="copy" id="copyBtn">'+esc(t("copy"))+'</button>';
+  if(S.confirmReset){
+    h+='<button type="button" class="btn danger" data-act="resetGo">'+esc(t("confirmReset"))+'</button><button type="button" class="btn" data-act="resetCancel">'+esc(t("cancel"))+'</button>';
+  }else{
+    h+='<button type="button" class="btn" data-act="resetAsk">'+esc(t("reset"))+'</button>';
+  }
+  h+='</div>';
+  if(S.showText)h+='<div class="copybox"><p class="hint">'+esc(t("copyFail"))+'</p><textarea id="copyText" rows="10" readonly dir="auto">'+esc(gapText())+'</textarea></div>';
+  h+='</section>';
+  var unassessed=ITEMS.filter(function(it){return stOf(it.id)==="open";}).map(function(it){return it.id;});
+  var foot=unassessed.length?'<p class="hint">'+esc(t("open"))+': <span dir="ltr">'+esc(unassessed.join(", "))+'</span></p>':'';
+  if(!rows.length)return h+'<div class="group"><div class="empty">'+esc(t("gapEmpty"))+'</div></div>'+foot;
+  h+='<h3 style="margin-top:22px">'+esc(t("summaryT"))+'</h3><div class="table"><table><thead><tr>'+[t("rank"),t("item"),t("urgLbl"),t("riskLbl"),t("ownerLbl")].map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+  rows.forEach(function(it,i){h+='<tr><td>'+(i+1)+'</td><td><b>'+it.id+'</b> '+esc(it.t[lg])+'</td><td>'+esc(URG[urgOf(it)][lg])+'</td><td>'+esc(RISK[riskOf(it)][lg])+'</td><td>'+esc(OWNERS[it.o][lg])+'</td></tr>';});
+  h+='</tbody></table></div>';
+  for(var u=0;u<URG.length;u++){
+    var band=rows.filter(function(it){return urgOf(it)===u;});
+    if(!band.length)continue;
+    h+='<section class="band"><h3>'+esc(URG[u][lg])+' <span>'+band.length+'</span></h3><div class="list" style="margin-top:10px">';
+    band.forEach(function(it){
+      var p=pending(it);
+      h+='<article class="item st-gap gap-item"><div class="item-top"><div class="item-id"><span class="code">#'+(rows.indexOf(it)+1)+' · '+it.id+'</span><span class="dom">'+esc(DOMS[it.d][lg])+'</span></div><div class="tags">'+riskPill(it)+urgPill(it)+'</div></div>';
+      h+='<h3 class="q">'+esc(it.q[lg])+'</h3><div><b>'+esc(t("fix"))+':</b> '+esc(it.fx[lg])+'</div><div class="out"><b>'+esc(t("outstanding"))+'</b>'+(p.length?'<ul>'+p.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p>'+esc(t("allDone"))+'</p>')+'</div>';
+      h+='<div>'+esc(t("why")+": "+it.w[lg])+'</div>';
+      h+='<div class="meta"><span>'+esc(t("ownerLbl"))+': '+esc(OWNERS[it.o][lg])+'</span><span dir="ltr">'+esc(it.s.map(stdText).join(" · "))+'</span></div>';
+      if(S.notes[it.id])h+='<div class="noteout"><b>'+esc(t("noteLbl"))+':</b> '+esc(S.notes[it.id])+'</div>';
+      h+='</article>';
+    });
+    h+='</div></section>';
+  }
+  return h+foot;
+}
+
+function renderList(){elList.innerHTML=S.view==="gaps"?renderGaps():renderChecklist();}
+function renderFoot(){elFoot.innerHTML='<p>'+esc(t("foot1"))+'</p><p>'+esc(t("foot2"))+'</p>';}
+function applyLang(){
+  elApp.setAttribute("lang",S.lang);elApp.setAttribute("dir",S.lang==="ar"?"rtl":"ltr");
+  document.title=S.lang==="ar"?UI.ar.title:UI.en.title;
+}
+function renderAll(){applyLang();renderTop();renderList();renderFoot();}
+
+/* ---------- Events ---------- */
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-act]"):null;
+  if(!b||!elApp.contains(b))return;
+  var act=b.getAttribute("data-act"),id=b.getAttribute("data-id"),v=b.getAttribute("data-v");
+  if(act==="lang"){S.lang=v;save();renderAll();}
+  else if(act==="domain"){S.domain=v;renderTop();renderList();}
+  else if(act==="status"){S.status[id]=(stOf(id)===v)?"open":v;save();S.confirmReset=false;renderTop();renderList();}
+  else if(act==="toggle"){S.open[id]=!S.open[id];renderList();var nb=document.querySelector('[data-act="toggle"][data-id="'+id+'"]');if(nb)nb.focus();}
+  else if(act==="ref"){var k=b.getAttribute("data-key");S.refOpen[k]=!S.refOpen[k];renderList();var nr=document.querySelector('[data-act="ref"][data-key="'+k+'"]');if(nr)nr.focus();}
+  else if(act==="expandAll"){S.allOpen=!S.allOpen;ITEMS.forEach(function(it){S.open[it.id]=S.allOpen;});renderTop();renderList();}
+  else if(act==="resetAsk"){S.confirmReset=true;renderList();}
+  else if(act==="resetCancel"){S.confirmReset=false;renderList();}
+  else if(act==="resetGo"){S.status={};S.notes={};S.done={};S.rate={};S.confirmReset=false;S.showText=false;save();renderTop();renderList();}
+  else if(act==="copy"){copyGaps(b);}
+  else if(act==="print"){window.print();}
+  else if(act==="csv"){downloadCsv();}
+});
+
+function copyGaps(btn){
+  var text=gapText();
+  function fallback(){
+    S.showText=true;renderList();
+    var ta=document.getElementById("copyText");
+    if(ta){ta.focus();ta.select();}
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        S.showText=false;
+        btn.textContent=t("copied");
+        setTimeout(function(){var cb=document.getElementById("copyBtn");if(cb)cb.textContent=t("copy");},1600);
+      },fallback);
+    }else{fallback();}
+  }catch(err){fallback();}
+}
+
+document.addEventListener("input",function(e){
+  var el=e.target;
+  if(el.getAttribute&&el.getAttribute("data-f")==="q"){S.q=el.value;renderList();}
+  else if(el.getAttribute&&el.getAttribute("data-note")){
+    var id=el.getAttribute("data-note");
+    if(el.value)S.notes[id]=el.value;else delete S.notes[id];
+    save();
+  }
+});
+document.addEventListener("change",function(e){
+  var el=e.target,f=el.getAttribute?el.getAttribute("data-f"):null;
+  var dk=el.getAttribute?el.getAttribute("data-done"):null,rk=el.getAttribute?el.getAttribute("data-rate"):null;
+  if(dk){if(el.checked)S.done[dk]=true;else delete S.done[dk];save();return;}
+  if(rk){var rid=el.getAttribute("data-id");S.rate[rid]=S.rate[rid]||{};S.rate[rid][rk]=rk==="u"?Number(el.value):el.value;save();renderList();return;}
+  if(f==="risk"){S.risk=el.value;renderList();}
+  else if(f==="hideDone"){S.hideDone=el.checked;save();renderList();}
+});
+
+function routeFromHash(){
+  var h=(location.hash||"").replace("#","");
+  S.view=(h==="gaps")?"gaps":"checklist";
+  S.showText=false;
+  renderAll();
+}
+window.addEventListener("hashchange",routeFromHash);
+
+load();
+routeFromHash();
+})();
+</script>
+
+</body>
+</html>
